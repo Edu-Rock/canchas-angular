@@ -7,15 +7,15 @@
     <a class="back-button" routerLink="/">← Volver al inicio</a>
   </div>
 
-  @if (loading) {
+  @if (loading()) {
     <p class="message">Cargando canchas...</p>
-  } @else if (errorMessage) {
-    <p class="error">{{ errorMessage }}</p>
+  } @else if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
   } @else {
-    <p class="count">Total de canchas: {{ canchas.length }}</p>
+    <p class="count">Total de canchas: {{ canchas().length }}</p>
 
     <div class="canchas-grid">
-      @for (cancha of canchas; track cancha.id) {
+      @for (cancha of canchas(); track cancha.id) {
         <article class="cancha-card">
           <div class="card-top">
             <span class="cancha-id">Cancha #{{ cancha.id }}</span>
