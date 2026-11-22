@@ -7,3 +7,4 @@ export const routes: Routes = [
   { path: 'canchas', component: CanchasList, title: 'Listado de canchas' },
   { path: '**', redirectTo: '' }
 ];
+

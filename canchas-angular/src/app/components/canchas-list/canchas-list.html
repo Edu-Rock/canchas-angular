@@ -1,10 +1,9 @@
 <section class="page">
   <div class="page-header">
     <div>
-      <h1>Listado de canchas deportivas</h1>
-      <p class="intro">Datos obtenidos en tiempo real desde la API REST de Spring Boot (Supabase).</p>
+      <h1>Listado de canchas</h1>
+      <p class="intro">Datos obtenidos desde la API REST de Spring Boot (Supabase).</p>
     </div>
-    <!-- Actividad de refuerzo: Botón Volver al inicio -->
     <a class="back-button" routerLink="/">← Volver al inicio</a>
   </div>
 
@@ -13,19 +12,18 @@
   } @else if (errorMessage) {
     <p class="error">{{ errorMessage }}</p>
   } @else {
-    <p class="count">Total de canchas registradas: {{ canchas.length }}</p>
+    <p class="count">Total de canchas: {{ canchas.length }}</p>
 
     <div class="canchas-grid">
       @for (cancha of canchas; track cancha.id) {
         <article class="cancha-card">
           <div class="card-top">
             <span class="cancha-id">Cancha #{{ cancha.id }}</span>
-            <!-- Actividad de refuerzo: Etiqueta visual -->
             <span class="badge">{{ cancha.estado }}</span>
           </div>
           <h2>{{ cancha.nombre }}</h2>
           <p><strong>Tipo de grass:</strong> {{ cancha.tipoGrass }}</p>
-          <p class="precio"><strong>Tarifa por hora:</strong> S/ {{ cancha.precioHora }}</p>
+          <p class="precio"><strong>Precio por hora:</strong> S/ {{ cancha.precioHora }}</p>
         </article>
       } @empty {
         <p>No hay canchas registradas para mostrar.</p>

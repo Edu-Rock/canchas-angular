@@ -23,8 +23,12 @@ export class CanchasList implements OnInit {
         this.canchas = data;
         this.loading = false;
       },
-      error: () => {
-        this.errorMessage = 'No fue posible cargar las canchas. Verifique que el backend Spring Boot esté encendido.';
+      error: (err) => {
+        if (err.status === 401 || err.status === 403) {
+          this.errorMessage = 'Acceso denegado (401/403). Habilita el GET público en SecurityConfig.java.';
+        } else {
+          this.errorMessage = 'No fue posible cargar las canchas. Verifique que demospring esté corriendo en el puerto 8080.';
+        }
         this.loading = false;
       }
     });

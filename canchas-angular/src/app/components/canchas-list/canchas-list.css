@@ -21,15 +21,15 @@
 .back-button {
   display: inline-block;
   padding: 10px 16px;
-  background: #e2e8f0;
-  color: #1e293b;
+  color: #1e3a8a;
+  background: #e0e7ff;
   border-radius: 8px;
   text-decoration: none;
   font-weight: 600;
 }
 
 .back-button:hover {
-  background: #cbd5e1;
+  background: #c7d2fe;
 }
 
 .canchas-grid {
@@ -51,7 +51,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .cancha-id {
