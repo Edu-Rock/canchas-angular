@@ -1,0 +1,21 @@
+<main class="container">
+  <h1>Listado de posts</h1>
+
+  @if (loading()) {
+    <p>Cargando publicaciones...</p>
+  }
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  @for (post of posts(); track post.id) {
+    <article class="card">
+      <h2>{{ post.id }}. {{ post.title }}</h2>
+      <p>{{ post.body }}</p>
+      <div class="actions">
+        <a class="btn edit" [routerLink]="['/posts', post.id, 'edit']">Editar</a>
+        <a class="btn delete" [routerLink]="['/posts', post.id, 'delete']">Eliminar</a>
+      </div>
+    </article>
+  }
+</main>
