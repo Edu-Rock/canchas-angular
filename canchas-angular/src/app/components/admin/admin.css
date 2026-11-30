@@ -1,0 +1,31 @@
+.admin {
+  max-width: 900px;
+  margin: 50px auto;
+  padding: 0 20px;
+  color: #1f2937;
+}
+
+.admin p {
+  color: #64748b;
+}
+
+.link-button {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 12px 18px;
+  color: white;
+  background: #2563eb;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.opciones {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.verde {
+  background: #16a34a;
+}

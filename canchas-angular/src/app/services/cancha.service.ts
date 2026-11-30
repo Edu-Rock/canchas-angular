@@ -1,27 +1,48 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
-import { Cancha } from '../models/cancha';
+import { Cancha, CanchaRequest } from '../models/cancha';
+import { PageResponse } from '../models/page-response';
+import { API_URL } from '../api.config';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CanchaService {
   private readonly http = inject(HttpClient);
+  private readonly apiUrl = `${API_URL}/canchas`;
 
-  // Verifica en tu CanchaController.java si la ruta es /api/canchas o /api/v1/canchas
-  private readonly apiUrl = 'http://localhost:8080/api/canchas';
+  /**
+   * GET /api/canchas?page=0&size=20 → página completa (contenido + datos de paginación). Público.
+   * Spring usa page (empieza en 0) y size (máximo 100).
+   */
+  listar(page = 0, size = 20): Observable<PageResponse<Cancha>> {
+    const params = new HttpParams().set('page', page).set('size', size);
+    return this.http.get<PageResponse<Cancha>>(this.apiUrl, { params });
+  }
 
+  /** Atajo para el listado actual: devuelve solo el arreglo de canchas. */
   getCanchas(): Observable<Cancha[]> {
-    return this.http.get<any>(this.apiUrl).pipe(
-      map((response) => {
-        if (Array.isArray(response)) return response;
-        if (Array.isArray(response?.content)) return response.content;
-        if (Array.isArray(response?.items)) return response.items;
-        if (Array.isArray(response?.data)) return response.data;
-        const lista = Object.values(response ?? {}).find((v) => Array.isArray(v));
-        return (lista as Cancha[]) ?? [];
-      })
-    );
+    return this.listar(0, 100).pipe(map((respuesta) => respuesta.contenido));
+  }
+
+  /** GET /api/canchas/{id}. Público. */
+  obtener(id: number): Observable<Cancha> {
+    return this.http.get<Cancha>(`${this.apiUrl}/${id}`);
+  }
+
+  /** POST /api/canchas → 201 con la cancha creada. Requiere JWT. */
+  crear(cancha: CanchaRequest): Observable<Cancha> {
+    return this.http.post<Cancha>(this.apiUrl, cancha);
+  }
+
+  /** PUT /api/canchas/{id} → 200 con la cancha actualizada. Requiere JWT. */
+  actualizar(id: number, cancha: CanchaRequest): Observable<Cancha> {
+    return this.http.put<Cancha>(`${this.apiUrl}/${id}`, cancha);
+  }
+
+  /** DELETE /api/canchas/{id} → 204. Requiere JWT. */
+  eliminar(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }

@@ -24,6 +24,9 @@
           <h2>{{ cancha.nombre }}</h2>
           <p><strong>Tipo de grass:</strong> {{ cancha.tipoGrass }}</p>
           <p class="precio"><strong>Precio por hora:</strong> S/ {{ cancha.precioHora }}</p>
+          @if (cancha.estado === 'DISPONIBLE') {
+            <a class="reservar" routerLink="/reservar" [queryParams]="{ cancha: cancha.id }">Ver horarios y reservar →</a>
+          }
         </article>
       } @empty {
         <p>No hay canchas registradas para mostrar.</p>

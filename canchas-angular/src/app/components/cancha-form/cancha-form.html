@@ -1,0 +1,57 @@
+<section class="form-page">
+  <a class="back" routerLink="/admin/canchas">← Volver a canchas</a>
+  <h1>{{ idEditando() === null ? 'Nueva cancha' : 'Editar cancha #' + idEditando() }}</h1>
+
+  @if (cargando()) {
+    <p class="message">Cargando cancha...</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <label for="nombre">Nombre</label>
+      <input id="nombre" type="text" formControlName="nombre" maxlength="100"
+             placeholder="Ej. Cancha Norte" [class.input-error]="invalido('nombre')" />
+      @if (invalido('nombre')) {
+        <small class="field-error">{{ mensaje('nombre') }}</small>
+      }
+
+      <label for="tipoGrass">Tipo de grass</label>
+      <input id="tipoGrass" type="text" formControlName="tipoGrass" maxlength="50" list="tipos-grass"
+             placeholder="Ej. Sintético" [class.input-error]="invalido('tipoGrass')" />
+      <datalist id="tipos-grass">
+        <option value="Sintético"></option>
+        <option value="Natural"></option>
+        <option value="Híbrido"></option>
+      </datalist>
+      @if (invalido('tipoGrass')) {
+        <small class="field-error">{{ mensaje('tipoGrass') }}</small>
+      }
+
+      <label for="precioHora">Precio por hora (S/)</label>
+      <input id="precioHora" type="number" formControlName="precioHora" min="0.01" step="0.50"
+             [class.input-error]="invalido('precioHora')" />
+      @if (invalido('precioHora')) {
+        <small class="field-error">{{ mensaje('precioHora') }}</small>
+      }
+
+      <label for="estado">Estado</label>
+      <select id="estado" formControlName="estado" [class.input-error]="invalido('estado')">
+        @for (estado of estados; track estado) {
+          <option [value]="estado">{{ estado }}</option>
+        }
+      </select>
+      @if (invalido('estado')) {
+        <small class="field-error">{{ mensaje('estado') }}</small>
+      }
+
+      @if (errorMessage()) {
+        <p class="error">{{ errorMessage() }}</p>
+      }
+
+      <div class="botones">
+        <button type="submit" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando...' : (idEditando() === null ? 'Crear cancha' : 'Guardar cambios') }}
+        </button>
+        <a class="cancelar" routerLink="/admin/canchas">Cancelar</a>
+      </div>
+    </form>
+  }
+</section>

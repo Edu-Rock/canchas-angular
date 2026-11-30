@@ -1,0 +1,61 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1>Administrar canchas</h1>
+      <p class="intro">Crear, editar y eliminar canchas del recinto.</p>
+    </div>
+    <a class="primary-button" routerLink="/admin/canchas/nueva">+ Nueva cancha</a>
+  </div>
+
+  @if (successMessage()) {
+    <p class="success">{{ successMessage() }}</p>
+  }
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="message">Cargando canchas...</p>
+  } @else {
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nombre</th>
+          <th>Tipo de grass</th>
+          <th>Precio/hora</th>
+          <th>Estado</th>
+          <th class="acciones-col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (cancha of canchas(); track cancha.id) {
+          <tr>
+            <td>{{ cancha.id }}</td>
+            <td>{{ cancha.nombre }}</td>
+            <td>{{ cancha.tipoGrass }}</td>
+            <td>S/ {{ cancha.precioHora }}</td>
+            <td><span class="badge" [class]="'estado-' + cancha.estado">{{ cancha.estado }}</span></td>
+            <td class="acciones">
+              @if (confirmandoId() === cancha.id) {
+                <span class="pregunta">¿Eliminar?</span>
+                <button type="button" class="danger" [disabled]="eliminandoId() === cancha.id"
+                        (click)="eliminar(cancha)">
+                  {{ eliminandoId() === cancha.id ? 'Eliminando...' : 'Sí, eliminar' }}
+                </button>
+                <button type="button" class="secondary" (click)="cancelarEliminar()">No</button>
+              } @else {
+                <a class="secondary" [routerLink]="['/admin/canchas', cancha.id, 'editar']">Editar</a>
+                <button type="button" class="danger-outline" (click)="pedirConfirmacion(cancha.id)">Eliminar</button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="vacio">No hay canchas registradas. Crea la primera con "+ Nueva cancha".</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

@@ -1,0 +1,195 @@
+.page {
+  max-width: 900px;
+  margin: 32px auto;
+  padding: 0 20px;
+  color: #1f2937;
+}
+
+.intro {
+  color: #64748b;
+}
+
+.busqueda {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 220px;
+}
+
+label {
+  font-weight: 600;
+}
+
+input,
+select {
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 15px;
+  background: white;
+}
+
+.leyenda {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: #475569;
+  margin: 12px 0;
+}
+
+.dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  vertical-align: middle;
+}
+
+.grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 6px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.slot small {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.libre,
+.dot.libre {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.slot.libre:hover {
+  background: #bbf7d0;
+}
+
+.ocupado,
+.dot.ocupado {
+  background: #fee2e2;
+  color: #991b1b;
+  cursor: not-allowed;
+}
+
+.pasado,
+.dot.pasado {
+  background: #f1f5f9;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.slot.seleccionado,
+.dot.seleccionado {
+  background: #2563eb;
+  color: white;
+  border-color: #1d4ed8;
+}
+
+.reserva {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 24px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #dbe3ee;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px #0f172a0d;
+}
+
+.reserva h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.reserva label {
+  margin-top: 8px;
+}
+
+.resumen {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #eff6ff;
+  border-radius: 8px;
+}
+
+.reserva button {
+  margin-top: 16px;
+  padding: 12px;
+  color: white;
+  background: #16a34a;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.reserva button:disabled {
+  background: #86efac;
+  cursor: default;
+}
+
+.input-error {
+  border-color: #dc2626;
+}
+
+.field-error {
+  color: #b91c1c;
+}
+
+.message {
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.error {
+  padding: 10px 14px;
+  color: #991b1b;
+  background: #fee2e2;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.success {
+  padding: 10px 14px;
+  color: #166534;
+  background: #dcfce7;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.aviso {
+  margin-top: 16px;
+  padding: 10px 14px;
+  color: #854d0e;
+  background: #fef9c3;
+  border-radius: 8px;
+}

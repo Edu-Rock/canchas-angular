@@ -1,0 +1,118 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Reservar } from './reservar';
+import { AuthService } from '../../services/auth.service';
+import { Disponibilidad } from '../../models/reserva';
+
+describe('Reservar', () => {
+  let fixture: ComponentFixture<Reservar>;
+  let component: Reservar;
+  let httpMock: HttpTestingController;
+  const API = 'http://localhost:8080/api';
+
+  // 08:00–12:00, con 09:00–10:00 ocupado
+  const disponibilidad: Disponibilidad = {
+    idCancha: 1, canchaNombre: 'Cancha Norte', estadoCancha: 'DISPONIBLE', precioHora: 80,
+    fecha: '2099-01-01', horaApertura: '08:00:00', horaCierre: '12:00:00',
+    ocupados: [{ horaInicio: '09:00:00', horaFin: '10:00:00' }],
+    libres: [
+      { horaInicio: '08:00:00', horaFin: '09:00:00' },
+      { horaInicio: '10:00:00', horaFin: '11:00:00' },
+      { horaInicio: '11:00:00', horaFin: '12:00:00' }
+    ]
+  };
+
+  async function iniciar(conSesion: boolean) {
+    localStorage.clear();
+    await TestBed.configureTestingModule({
+      imports: [Reservar],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
+    }).compileComponents();
+    httpMock = TestBed.inject(HttpTestingController);
+
+    if (conSesion) {
+      TestBed.inject(AuthService).login({ username: 'admin', password: 'x' }).subscribe();
+      httpMock.expectOne(`${API}/auth/login`).flush({ token: 't', tipo: 'Bearer', expiraEnSegundos: 3600 });
+    }
+
+    fixture = TestBed.createComponent(Reservar);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    httpMock.expectOne((r) => r.url === `${API}/canchas`).flush({
+      contenido: [{ id: 1, nombre: 'Cancha Norte', tipoGrass: 'Sintético', precioHora: 80, estado: 'DISPONIBLE' }],
+      pagina: 0, tamanio: 100, totalElementos: 1, totalPaginas: 1
+    });
+    component.busqueda.controls.fecha.setValue('2099-01-01');
+    // setValue de cancha y de fecha disparan consultas: respondemos todas
+    httpMock.match((r) => r.url === `${API}/reservas/disponibilidad`).forEach((r) => r.flush(disponibilidad));
+    await fixture.whenStable();
+  }
+
+  afterEach(() => {
+    httpMock.verify();
+    localStorage.clear();
+  });
+
+  it('arma la grilla con libres y ocupados', async () => {
+    await iniciar(false);
+    expect(component.slots().map((s) => `${s.inicio}:${s.estado}`))
+      .toEqual(['08:00:libre', '09:00:ocupado', '10:00:libre', '11:00:libre']);
+  });
+
+  it('no permite un rango que pisa un horario ocupado', async () => {
+    await iniciar(true);
+    component.seleccionar(component.slots()[0]); // 08:00
+    component.cliente.controls.duracion.setValue(2); // 08–10 choca con 09–10
+    expect(component.finSeleccionado()).toBeNull();
+
+    component.seleccionar(component.slots()[2]); // 10:00
+    expect(component.finSeleccionado()).toBe('12:00');
+    expect(component.total()).toBe(160);
+  });
+
+  it('sin sesión pide iniciar sesión para reservar', async () => {
+    await iniciar(false);
+    component.seleccionar(component.slots()[0]);
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('inicia sesión como administrador');
+  });
+
+  it('con sesión hace POST con los datos correctos', async () => {
+    await iniciar(true);
+    component.seleccionar(component.slots()[2]);
+    component.cliente.setValue({ clienteNombre: 'Juan Pérez', clienteTelefono: '987654321', duracion: 1 });
+
+    component.reservar();
+    const req = httpMock.expectOne(`${API}/reservas`);
+    expect(req.request.body).toEqual({
+      idCancha: 1, clienteNombre: 'Juan Pérez', clienteTelefono: '987654321',
+      fechaReserva: '2099-01-01', horaInicio: '10:00', horaFin: '11:00', estadoReserva: 'CONFIRMADA'
+    });
+    req.flush({ id: 7, idCancha: 1, canchaNombre: 'Cancha Norte', clienteNombre: 'Juan Pérez', clienteTelefono: '987654321',
+      fechaReserva: '2099-01-01', horaInicio: '10:00:00', horaFin: '11:00:00', totalPago: 80, estadoReserva: 'CONFIRMADA' },
+      { status: 201, statusText: 'Created' });
+    httpMock.expectOne((r) => r.url === `${API}/reservas/disponibilidad`).flush(disponibilidad);
+
+    expect(component.reservaCreada()?.id).toBe(7);
+  });
+
+  it('si el backend responde 409 (doble reserva) muestra el mensaje y recarga la grilla', async () => {
+    await iniciar(true);
+    component.seleccionar(component.slots()[0]);
+    component.cliente.setValue({ clienteNombre: 'Ana', clienteTelefono: '', duracion: 1 });
+
+    component.reservar();
+    httpMock.expectOne(`${API}/reservas`).flush(
+      { status: 409, mensaje: 'El horario seleccionado ya se encuentra reservado para esta cancha' },
+      { status: 409, statusText: 'Conflict' }
+    );
+    httpMock.expectOne((r) => r.url === `${API}/reservas/disponibilidad`).flush(disponibilidad);
+    await fixture.whenStable();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('.error')?.textContent)
+      .toContain('ya se encuentra reservado');
+  });
+});

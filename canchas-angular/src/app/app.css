@@ -17,3 +17,21 @@
   display: flex;
   gap: 18px;
 }
+
+.topbar nav {
+  align-items: center;
+}
+
+.logout {
+  padding: 6px 12px;
+  color: white;
+  background: transparent;
+  border: 1px solid #93c5fd;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.logout:hover {
+  background: #1d4ed8;
+}

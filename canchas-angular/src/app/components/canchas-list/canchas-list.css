@@ -92,3 +92,15 @@
   color: #b91c1c;
   font-weight: 600;
 }
+
+.reservar {
+  display: inline-block;
+  margin-top: 10px;
+  color: #16a34a;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.reservar:hover {
+  text-decoration: underline;
+}

@@ -3,6 +3,13 @@
   <nav>
     <a routerLink="/">Inicio</a>
     <a routerLink="/canchas">Canchas</a>
+    <a routerLink="/reservar">Reservar</a>
+    @if (auth.autenticado()) {
+      <a routerLink="/admin">Administración</a>
+      <button type="button" class="logout" (click)="cerrarSesion()">Cerrar sesión</button>
+    } @else {
+      <a routerLink="/login">Iniciar sesión</a>
+    }
   </nav>
 </header>
 <router-outlet />

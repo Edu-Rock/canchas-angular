@@ -1,0 +1,107 @@
+<section class="page">
+  <h1>Reservar cancha</h1>
+  <p class="intro">Elige la cancha y la fecha para ver los horarios disponibles (de 1 hora).</p>
+
+  <form class="busqueda" [formGroup]="busqueda">
+    <div class="campo">
+      <label for="idCancha">Cancha</label>
+      <select id="idCancha" formControlName="idCancha">
+        @for (cancha of canchas(); track cancha.id) {
+          <option [ngValue]="cancha.id">
+            {{ cancha.nombre }} — S/ {{ cancha.precioHora }}/h{{ cancha.estado !== 'DISPONIBLE' ? ' (' + cancha.estado + ')' : '' }}
+          </option>
+        }
+      </select>
+    </div>
+    <div class="campo">
+      <label for="fecha">Fecha</label>
+      <input id="fecha" type="date" formControlName="fecha" [min]="hoy" />
+    </div>
+  </form>
+
+  @if (reservaCreada(); as r) {
+    <p class="success">
+      ✔ Reserva #{{ r.id }} registrada: {{ r.canchaNombre }}, {{ r.fechaReserva }},
+      {{ hhmm(r.horaInicio) }}–{{ hhmm(r.horaFin) }}, a nombre de {{ r.clienteNombre }}. Total: S/ {{ r.totalPago }}
+    </p>
+  }
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="message">Consultando disponibilidad...</p>
+  } @else if (disponibilidad(); as d) {
+    @if (d.estadoCancha !== 'DISPONIBLE') {
+      <p class="aviso">Esta cancha está en estado {{ d.estadoCancha }} y no acepta reservas.</p>
+    }
+
+    <div class="leyenda">
+      <span><i class="dot libre"></i> Libre</span>
+      <span><i class="dot ocupado"></i> Ocupado</span>
+      <span><i class="dot pasado"></i> Ya pasó</span>
+      <span><i class="dot seleccionado"></i> Seleccionado</span>
+    </div>
+
+    <div class="grilla">
+      @for (slot of slots(); track slot.inicio) {
+        <button type="button" class="slot"
+                [class]="slot.estado"
+                [class.seleccionado]="enSeleccion(slot)"
+                [disabled]="slot.estado !== 'libre'"
+                (click)="seleccionar(slot)">
+          {{ slot.inicio }}<small>– {{ slot.fin }}</small>
+        </button>
+      }
+    </div>
+
+    @if (inicioSeleccionado(); as inicio) {
+      @if (auth.autenticado()) {
+        <form class="reserva" [formGroup]="cliente" (ngSubmit)="reservar()" novalidate>
+          <h2>Datos de la reserva</h2>
+
+          <div class="resumen">
+            <span><strong>{{ d.canchaNombre }}</strong> · {{ d.fecha }}</span>
+            <span>
+              @if (finSeleccionado(); as fin) {
+                {{ inicio }} – {{ fin }} · <strong>Total: S/ {{ total() }}</strong>
+              } @else {
+                <span class="field-error">El rango elegido choca con un horario ocupado o pasa del cierre.</span>
+              }
+            </span>
+          </div>
+
+          <label for="duracion">Duración</label>
+          <select id="duracion" formControlName="duracion">
+            @for (h of duraciones; track h) {
+              <option [ngValue]="h">{{ h }} {{ h === 1 ? 'hora' : 'horas' }}</option>
+            }
+          </select>
+
+          <label for="clienteNombre">Nombre del cliente</label>
+          <input id="clienteNombre" type="text" formControlName="clienteNombre" maxlength="100"
+                 [class.input-error]="invalido('clienteNombre')" />
+          @if (invalido('clienteNombre')) {
+            <small class="field-error">El nombre del cliente es obligatorio (máx. 100 caracteres).</small>
+          }
+
+          <label for="clienteTelefono">Teléfono (opcional)</label>
+          <input id="clienteTelefono" type="tel" formControlName="clienteTelefono" maxlength="20"
+                 placeholder="Ej. 987654321" [class.input-error]="invalido('clienteTelefono')" />
+          @if (invalido('clienteTelefono')) {
+            <small class="field-error">Solo números, espacios y "+" (máx. 20).</small>
+          }
+
+          <button type="submit" [disabled]="guardando() || !finSeleccionado()">
+            {{ guardando() ? 'Reservando...' : 'Confirmar reserva' }}
+          </button>
+        </form>
+      } @else {
+        <p class="aviso">
+          Horario {{ inicio }} seleccionado. Para registrar la reserva,
+          <a routerLink="/login" [queryParams]="{ returnUrl: '/reservar' }">inicia sesión como administrador</a>.
+        </p>
+      }
+    }
+  }
+</section>
