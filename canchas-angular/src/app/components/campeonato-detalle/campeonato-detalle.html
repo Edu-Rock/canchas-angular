@@ -1,0 +1,68 @@
+<section class="page">
+  <a class="back" routerLink="/campeonatos">← Todos los campeonatos</a>
+
+  @if (loading()) {
+    <p class="message">Cargando campeonato...</p>
+  } @else if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  } @else if (campeonato(); as c) {
+    <header class="cabecera">
+      <div>
+        <h1>{{ c.nombre }}</h1>
+        <p class="sub">
+          <span class="badge" [class]="'estado-' + c.estado">{{ c.estado }}</span>
+          Desde {{ c.fechaInicio }}{{ c.fechaFin ? ' hasta ' + c.fechaFin : '' }}
+          · {{ equipos().length }} equipos
+          @if (partidos().length) { · {{ jugados() }}/{{ partidos().length }} partidos jugados }
+          @if (c.premio) { · Premio S/ {{ c.premio }} }
+        </p>
+      </div>
+      @if (auth.autenticado()) {
+        <a class="admin" [routerLink]="['/admin/campeonatos', c.id, 'gestion']">Gestionar torneo →</a>
+      }
+    </header>
+
+    @if (c.campeon) {
+      <div class="campeon">🏆 Campeón: <strong>{{ c.campeon }}</strong></div>
+    }
+
+    <nav class="tabs" role="tablist">
+      @for (t of pestanas; track t.id) {
+        <button type="button" role="tab" [class.activa]="pestana() === t.id"
+                [attr.aria-selected]="pestana() === t.id" (click)="pestana.set(t.id)">
+          {{ t.titulo }}
+        </button>
+      }
+    </nav>
+
+    <div class="contenido">
+      @switch (pestana()) {
+        @case ('posiciones') { <app-tabla-posiciones [grupos]="posiciones()" /> }
+        @case ('partidos') { <app-lista-partidos [partidos]="partidos()" /> }
+        @case ('llaves') {
+          <app-llaves [partidos]="partidos()" [grupos]="posiciones().length" [campeon]="c.campeon" />
+        }
+        @case ('goleadores') { <app-tabla-goleadores [goleadores]="goleadores()" /> }
+        @case ('equipos') {
+          <div class="equipos">
+            @for (e of equipos(); track e.id) {
+              <div class="equipo">
+                <h3>{{ e.nombre }} @if (e.grupo) { <span class="grupo">Grupo {{ e.grupo }}</span> }</h3>
+                @if (e.delegado) { <p class="delegado">Delegado: {{ e.delegado }}</p> }
+                <ul>
+                  @for (j of e.jugadores; track j.id) {
+                    <li>{{ j.numeroCamiseta !== null ? j.numeroCamiseta + '. ' : '' }}{{ j.nombre }}</li>
+                  } @empty {
+                    <li class="sin">Sin jugadores registrados</li>
+                  }
+                </ul>
+              </div>
+            } @empty {
+              <p class="vacio">Aún no hay equipos inscritos.</p>
+            }
+          </div>
+        }
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,13 @@
+<div class="contenedor" aria-live="polite" aria-label="Notificaciones">
+  @for (t of toastService.toasts(); track t.id) {
+    <div class="toast" [class]="'toast ' + t.tipo" [attr.role]="t.tipo === 'error' ? 'alert' : 'status'"
+         (mouseenter)="toastService.pausar(t.id)" (mouseleave)="toastService.reanudar(t.id)">
+      <span class="icono" aria-hidden="true">{{ icono[t.tipo] }}</span>
+      <div class="texto">
+        <strong>{{ t.titulo }}</strong>
+        @if (t.detalle) { <span>{{ t.detalle }}</span> }
+      </div>
+      <button type="button" class="cerrar" (click)="toastService.cerrar(t.id)" aria-label="Cerrar notificación">✕</button>
+    </div>
+  }
+</div>

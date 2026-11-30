@@ -1,0 +1,35 @@
+@if (partidos().length === 0) {
+  <p class="vacio">Aún no hay partidos. Se crean al generar el fixture.</p>
+}
+@for (b of bloques(); track b.titulo) {
+  <h3 class="titulo">{{ b.titulo }}</h3>
+  <div class="lista">
+    @for (p of b.partidos; track p.id) {
+      <div class="partido" [class.jugado]="p.estado === 'JUGADO'">
+        <div class="equipo local" [class.gana]="p.idGanador === p.idLocal">
+          <span>{{ p.local }}</span>
+          @if (goleadoresDe(p, p.idLocal); as g) { <small>{{ g }}</small> }
+        </div>
+        <div class="marcador">
+          @if (p.estado === 'JUGADO') {
+            <strong>{{ p.golesLocal }} - {{ p.golesVisitante }}</strong>
+            @if (p.penalesLocal !== null) {
+              <small>pen. {{ p.penalesLocal }}-{{ p.penalesVisitante }}</small>
+            }
+          } @else {
+            <span class="vs">vs</span>
+          }
+        </div>
+        <div class="equipo visitante" [class.gana]="p.idGanador === p.idVisitante">
+          <span>{{ p.visitante }}</span>
+          @if (goleadoresDe(p, p.idVisitante); as g) { <small>{{ g }}</small> }
+        </div>
+        @if (editables().has(p.id)) {
+          <button type="button" class="accion" (click)="editar.emit(p)">
+            {{ p.estado === 'JUGADO' ? 'Corregir' : 'Registrar resultado' }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+}

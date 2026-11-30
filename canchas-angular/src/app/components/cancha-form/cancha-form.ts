@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CanchaService } from '../../services/cancha.service';
 import { CanchaRequest, ESTADOS_CANCHA, EstadoCancha } from '../../models/cancha';
 import { ApiError, mensajeDeError } from '../../models/api-error';
+import { ToastService } from '../../services/toast.service';
 
 type Campo = 'nombre' | 'tipoGrass' | 'precioHora' | 'estado';
 
@@ -26,6 +27,7 @@ export class CanchaForm implements OnInit {
   private readonly canchaService = inject(CanchaService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
 
   readonly estados = ESTADOS_CANCHA;
 
@@ -93,7 +95,10 @@ export class CanchaForm implements OnInit {
       : this.canchaService.actualizar(id, solicitud);
 
     peticion.subscribe({
-      next: () => this.router.navigateByUrl('/admin/canchas'),
+      next: (cancha) => {
+        this.toast.exito(id === null ? 'Cancha creada' : 'Cambios guardados', `${cancha.nombre} · S/ ${cancha.precioHora}/h`);
+        this.router.navigateByUrl('/admin/canchas');
+      },
       error: (err: HttpErrorResponse) => {
         this.guardando.set(false);
         const cuerpo = err.error as Partial<ApiError> | null;

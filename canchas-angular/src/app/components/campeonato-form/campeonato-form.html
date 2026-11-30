@@ -1,0 +1,53 @@
+<section class="form-page">
+  <a class="back" routerLink="/admin/campeonatos">← Volver a campeonatos</a>
+  <h1>{{ idEditando() === null ? 'Nuevo campeonato' : 'Editar campeonato' }}</h1>
+
+  @if (cargando()) {
+    <p class="message">Cargando...</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <label for="nombre">Nombre</label>
+      <input id="nombre" type="text" formControlName="nombre" maxlength="150"
+             placeholder="Copa Verano 2027" [class.input-error]="invalido('nombre')" />
+      @if (invalido('nombre')) { <small class="field-error">{{ mensaje('nombre') }}</small> }
+
+      <div class="fila">
+        <div class="campo">
+          <label for="fechaInicio">Fecha de inicio</label>
+          <input id="fechaInicio" type="date" formControlName="fechaInicio" [class.input-error]="invalido('fechaInicio')" />
+          @if (invalido('fechaInicio')) { <small class="field-error">{{ mensaje('fechaInicio') }}</small> }
+        </div>
+        <div class="campo">
+          <label for="fechaFin">Fecha de fin (opcional)</label>
+          <input id="fechaFin" type="date" formControlName="fechaFin" [class.input-error]="form.hasError('fechas')" />
+        </div>
+      </div>
+      @if (form.hasError('fechas')) {
+        <small class="field-error">La fecha de fin no puede ser anterior a la de inicio.</small>
+      }
+
+      <label for="premio">Premio en S/ (opcional)</label>
+      <input id="premio" type="number" formControlName="premio" min="0" step="50" [class.input-error]="invalido('premio')" />
+      @if (invalido('premio')) { <small class="field-error">{{ mensaje('premio') }}</small> }
+
+      @if (idEditando() !== null) {
+        <label for="estado">Estado</label>
+        <select id="estado" formControlName="estado">
+          @for (e of estados; track e) { <option [value]="e">{{ e }}</option> }
+        </select>
+        <small class="ayuda">El estado cambia solo al generar el fixture y al jugar la final. Úsalo para cancelar un torneo.</small>
+      } @else {
+        <p class="ayuda">El campeonato empezará en <b>INSCRIPCIONES</b> para que inscribas equipos.</p>
+      }
+
+      @if (errorMessage()) { <p class="error">{{ errorMessage() }}</p> }
+
+      <div class="botones">
+        <button type="submit" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando...' : (idEditando() === null ? 'Crear campeonato' : 'Guardar cambios') }}
+        </button>
+        <a class="cancelar" routerLink="/admin/campeonatos">Cancelar</a>
+      </div>
+    </form>
+  }
+</section>

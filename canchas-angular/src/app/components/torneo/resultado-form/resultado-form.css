@@ -1,0 +1,23 @@
+.panel { padding: 18px 20px; background: #fff; border: 2px solid #93c5fd; border-radius: 12px; margin: 12px 0 18px; }
+.cabecera { display: flex; justify-content: space-between; align-items: center; }
+h3 { margin: 0; font-size: 16px; color: #1e3a8a; }
+.cerrar { border: none; background: none; font-size: 18px; cursor: pointer; color: #64748b; }
+.marcador { display: grid; grid-template-columns: 1fr 70px auto 70px 1fr; align-items: center; gap: 10px; margin: 16px 0; }
+.marcador.chico { grid-template-columns: 60px auto 60px; margin: 6px 0 0; justify-content: center; }
+.equipo { font-weight: 700; font-size: 16px; }
+.marcador .equipo:first-child { text-align: right; }
+.marcador input { padding: 10px; font-size: 22px; font-weight: 700; text-align: center; border: 1px solid #cbd5e1; border-radius: 8px; }
+.guion { font-size: 22px; font-weight: 700; color: #64748b; }
+.penales { padding: 10px; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; text-align: center; color: #92400e; font-weight: 600; }
+h4 { margin: 16px 0 8px; }
+h4 small { font-weight: 400; color: #64748b; }
+.goleadores { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.col { display: flex; flex-direction: column; gap: 6px; }
+.jugador { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; }
+.jugador input { width: 60px; padding: 6px; text-align: center; border: 1px solid #cbd5e1; border-radius: 6px; }
+.sin { color: #94a3b8; }
+.error { padding: 10px 14px; color: #991b1b; background: #fee2e2; border-radius: 8px; font-weight: 600; }
+.botones { display: flex; gap: 10px; margin-top: 16px; }
+.botones button { padding: 10px 16px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; color: white; background: #16a34a; }
+.botones button:disabled { background: #86efac; }
+.botones .secundario { background: #e2e8f0; color: #334155; }

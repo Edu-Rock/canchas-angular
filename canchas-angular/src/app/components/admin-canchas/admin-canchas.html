@@ -7,9 +7,6 @@
     <a class="primary-button" routerLink="/admin/canchas/nueva">+ Nueva cancha</a>
   </div>
 
-  @if (successMessage()) {
-    <p class="success">{{ successMessage() }}</p>
-  }
   @if (errorMessage()) {
     <p class="error">{{ errorMessage() }}</p>
   }

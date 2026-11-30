@@ -1,0 +1,136 @@
+.page {
+  max-width: 1100px;
+  margin: 32px auto;
+  padding: 0 20px;
+  color: #1f2937;
+}
+
+.back {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+h1 {
+  margin: 12px 0 4px;
+}
+
+.sub {
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+
+.admin {
+  margin-top: 16px;
+  padding: 10px 16px;
+  background: #2563eb;
+  color: white;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.campeon {
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: #fffbeb;
+  border: 2px solid #f59e0b;
+  border-radius: 10px;
+  color: #92400e;
+  font-size: 18px;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-top: 20px;
+  border-bottom: 2px solid #e2e8f0;
+  overflow-x: auto;
+}
+
+.tabs button {
+  padding: 10px 16px;
+  border: none;
+  background: none;
+  font-size: 15px;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+}
+
+.tabs button.activa {
+  color: #1e3a8a;
+  border-bottom-color: #2563eb;
+}
+
+.contenido {
+  margin-top: 18px;
+}
+
+.equipos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.equipo {
+  padding: 14px;
+  background: #fff;
+  border: 1px solid #dbe3ee;
+  border-radius: 10px;
+}
+
+.equipo h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.grupo {
+  font-size: 12px;
+  color: #1e40af;
+  background: #dbeafe;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.delegado,
+.sin {
+  color: #64748b;
+  font-size: 13px;
+}
+
+ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 14px;
+}
+
+.badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.estado-INSCRIPCIONES { background: #dbeafe; color: #1e40af; }
+.estado-EN_CURSO { background: #dcfce7; color: #166534; }
+.estado-FINALIZADO { background: #fef3c7; color: #92400e; }
+.estado-CANCELADO { background: #e5e7eb; color: #374151; }
+
+.message { color: #2563eb; font-weight: 600; }
+.error { color: #b91c1c; font-weight: 600; }
+.vacio { color: #64748b; }

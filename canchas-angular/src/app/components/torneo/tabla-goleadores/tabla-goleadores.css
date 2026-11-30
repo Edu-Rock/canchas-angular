@@ -1,0 +1,37 @@
+table {
+  width: 100%;
+  max-width: 640px;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid #dbe3ee;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 9px 12px;
+  text-align: center;
+  border-bottom: 1px solid #eef2f7;
+}
+
+th {
+  font-size: 12px;
+  color: #64748b;
+  background: #f8fafc;
+}
+
+.izq {
+  text-align: left;
+}
+
+.goles {
+  font-weight: 700;
+}
+
+tr.lider {
+  background: #fffbeb;
+}
+
+.vacio {
+  color: #64748b;
+}

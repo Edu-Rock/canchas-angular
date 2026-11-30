@@ -1,0 +1,77 @@
+.page {
+  max-width: 1100px;
+  margin: 32px auto;
+  padding: 0 20px;
+  color: #1f2937;
+}
+
+.intro {
+  color: #64748b;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.card {
+  display: block;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #dbe3ee;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  box-shadow: 0 2px 8px #0f172a0d;
+}
+
+.card:hover {
+  border-color: #93c5fd;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+h2 {
+  font-size: 19px;
+  margin: 10px 0 4px;
+}
+
+.fechas,
+.premio {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.campeon {
+  padding: 8px 10px;
+  background: #fffbeb;
+  border-radius: 8px;
+  color: #92400e;
+}
+
+.ver {
+  color: #2563eb;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.estado-INSCRIPCIONES { background: #dbeafe; color: #1e40af; }
+.estado-EN_CURSO { background: #dcfce7; color: #166534; }
+.estado-FINALIZADO { background: #fef3c7; color: #92400e; }
+.estado-CANCELADO { background: #e5e7eb; color: #374151; }
+
+.message { color: #2563eb; font-weight: 600; }
+.error { color: #b91c1c; font-weight: 600; }

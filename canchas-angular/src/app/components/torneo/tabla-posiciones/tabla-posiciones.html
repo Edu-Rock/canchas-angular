@@ -1,0 +1,32 @@
+@if (grupos().length === 0) {
+  <p class="vacio">Las tablas aparecerán cuando se genere el fixture.</p>
+} @else {
+  <div class="grupos">
+    @for (g of grupos(); track g.grupo) {
+      <div class="grupo">
+        <h3>Grupo {{ g.grupo }}</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th class="eq">Equipo</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th>
+              <th>GF</th><th>GC</th><th>DG</th><th>Pts</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (f of g.filas; track f.idEquipo) {
+              <tr [class.clasificado]="f.clasificado">
+                <td>{{ f.posicion }}</td>
+                <td class="eq">{{ f.equipo }}</td>
+                <td>{{ f.pj }}</td><td>{{ f.pg }}</td><td>{{ f.pe }}</td><td>{{ f.pp }}</td>
+                <td>{{ f.gf }}</td><td>{{ f.gc }}</td>
+                <td>{{ f.dg > 0 ? '+' + f.dg : f.dg }}</td>
+                <td class="pts">{{ f.pts }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+  <p class="leyenda"><span class="dot"></span> Clasifican los 2 primeros de cada grupo. Desempate: puntos, diferencia de goles, goles a favor.</p>
+}

@@ -4,6 +4,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { AdminCanchas } from './admin-canchas';
 import { Cancha } from '../../models/cancha';
+import { ToastService } from '../../services/toast.service';
 
 describe('AdminCanchas', () => {
   let fixture: ComponentFixture<AdminCanchas>;
@@ -50,7 +51,9 @@ describe('AdminCanchas', () => {
     await fixture.whenStable();
 
     expect(component.canchas().length).toBe(1);
-    expect(component.successMessage()).toContain('Cancha Norte');
+    expect(TestBed.inject(ToastService).toasts()).toEqual([
+      expect.objectContaining({ tipo: 'exito', titulo: 'Cancha eliminada', detalle: 'Cancha Norte' })
+    ]);
   });
 
   it('si el backend responde 409 muestra su mensaje y no borra la fila', async () => {
@@ -63,7 +66,8 @@ describe('AdminCanchas', () => {
     await fixture.whenStable();
 
     expect(component.canchas().length).toBe(2);
-    expect((fixture.nativeElement as HTMLElement).querySelector('.error')?.textContent)
-      .toContain('tiene reservas asociadas');
+    const toast = TestBed.inject(ToastService).toasts()[0];
+    expect(toast.tipo).toBe('error');
+    expect(toast.detalle).toContain('tiene reservas asociadas');
   });
 });

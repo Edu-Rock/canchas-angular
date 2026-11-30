@@ -22,3 +22,24 @@
 .link-button:hover {
   background: #1d4ed8;
 }
+.accesos {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.verde {
+  background: #16a34a;
+}
+
+.verde:hover {
+  background: #15803d;
+}
+
+.ambar {
+  background: #d97706;
+}
+
+.ambar:hover {
+  background: #b45309;
+}

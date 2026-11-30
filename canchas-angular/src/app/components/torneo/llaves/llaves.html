@@ -1,0 +1,42 @@
+@if (columnas().length === 0) {
+  <p class="vacio">Las llaves se generan cuando termina la fase de grupos.</p>
+} @else {
+  <div class="cuadro">
+    @for (col of columnas(); track col.fase) {
+      <div class="columna">
+        <h3>{{ col.titulo }}</h3>
+        <div class="llaves">
+          @for (p of col.llaves; track $index) {
+            @if (p) {
+              <div class="llave" [class.jugado]="p.estado === 'JUGADO'">
+                <div class="fila" [class.gana]="p.idGanador === p.idLocal">
+                  <span>{{ p.local }}</span>
+                  <b>{{ p.golesLocal ?? '' }}@if (p.penalesLocal !== null) {<small> ({{ p.penalesLocal }})</small>}</b>
+                </div>
+                <div class="fila" [class.gana]="p.idGanador === p.idVisitante">
+                  <span>{{ p.visitante }}</span>
+                  <b>{{ p.golesVisitante ?? '' }}@if (p.penalesVisitante !== null) {<small> ({{ p.penalesVisitante }})</small>}</b>
+                </div>
+              </div>
+            } @else {
+              <div class="llave pendiente">
+                <div class="fila"><span>Por definir</span></div>
+                <div class="fila"><span>Por definir</span></div>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    }
+    <div class="columna campeon-col">
+      <h3>Campeón</h3>
+      <div class="llaves">
+        <div class="campeon" [class.definido]="campeon()">
+          <span class="copa">🏆</span>
+          <strong>{{ campeon() ?? 'Por definir' }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="leyenda">Entre paréntesis, los penales.</p>
+}

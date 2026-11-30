@@ -3,6 +3,7 @@ import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../services/auth.service';
+import { ToastService } from '../../services/toast.service';
 import { mensajeDeError } from '../../models/api-error';
 
 @Component({
@@ -17,6 +18,7 @@ export class Login {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly toast = inject(ToastService);
 
   readonly form = this.fb.nonNullable.group({
     username: ['', [Validators.required]],
@@ -37,6 +39,7 @@ export class Login {
 
     this.auth.login(this.form.getRawValue()).subscribe({
       next: () => {
+        this.toast.exito('Sesión iniciada', 'Bienvenido al panel de administración.');
         const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/admin';
         this.router.navigateByUrl(returnUrl);
       },

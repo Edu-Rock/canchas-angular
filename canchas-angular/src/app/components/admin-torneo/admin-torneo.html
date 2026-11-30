@@ -1,0 +1,141 @@
+<section class="page">
+  <a class="back" routerLink="/admin/campeonatos">← Administrar campeonatos</a>
+
+  @if (loading()) {
+    <p class="message">Cargando torneo...</p>
+  } @else if (campeonato(); as c) {
+    <header class="cabecera">
+      <div>
+        <h1>{{ c.nombre }}</h1>
+        <p class="sub"><span class="badge" [class]="'estado-' + c.estado">{{ c.estado }}</span> {{ equipos().length }} equipos</p>
+      </div>
+      <a class="ver" [routerLink]="['/campeonatos', c.id]">Ver página pública →</a>
+    </header>
+
+    <ol class="pasos">
+      <li [class.hecho]="!enInscripciones()" [class.actual]="enInscripciones()">Inscribir equipos</li>
+      <li [class.hecho]="partidos().length > 0" [class.actual]="enInscripciones() && cantidadValida()">Generar fixture</li>
+      <li [class.hecho]="hayEliminatoria()" [class.actual]="enCurso() && !hayEliminatoria()">Fase de grupos</li>
+      <li [class.hecho]="c.estado === 'FINALIZADO'" [class.actual]="enCurso() && hayEliminatoria()">Eliminatoria</li>
+      <li [class.hecho]="c.estado === 'FINALIZADO'">Campeón</li>
+    </ol>
+
+    @if (errorMessage()) { <p class="error">{{ errorMessage() }}</p> }
+
+    @if (c.campeon) {
+      <div class="campeon">🏆 Campeón: <strong>{{ c.campeon }}</strong></div>
+    }
+
+    <!-- ===== 1) Inscripciones ===== -->
+    @if (enInscripciones()) {
+      <div class="bloque">
+        <h2>Equipos inscritos ({{ equipos().length }}/{{ maxEquipos }})</h2>
+        <p class="ayuda">
+          Para generar el fixture se necesitan 8, 10, 12, 14 o 16 equipos.
+          @if (cantidadValida()) { <b class="ok">✔ Con {{ equipos().length }} equipos ya puedes generar el fixture.</b> }
+        </p>
+
+        <div class="equipos">
+          @for (e of equipos(); track e.id) {
+            <div class="equipo">
+              <div>
+                <strong>{{ e.nombre }}</strong>
+                <small>{{ e.jugadores.length }} jugador(es){{ e.delegado ? ' · ' + e.delegado : '' }}{{ e.telefono ? ' · ' + e.telefono : '' }}</small>
+              </div>
+              @if (retirandoId() === e.id) {
+                <span class="acciones">
+                  <button type="button" class="danger" (click)="retirar(e)">Sí, retirar</button>
+                  <button type="button" class="secondary" (click)="retirandoId.set(null)">No</button>
+                </span>
+              } @else {
+                <button type="button" class="danger-outline" (click)="retirandoId.set(e.id)">Retirar</button>
+              }
+            </div>
+          } @empty {
+            <p class="vacio">Aún no hay equipos. Inscribe el primero con el formulario.</p>
+          }
+        </div>
+
+        @if (equipos().length < maxEquipos) {
+          <form class="form-equipo" [formGroup]="equipoForm" (ngSubmit)="inscribir()" novalidate>
+            <h3>Inscribir equipo</h3>
+            <div class="fila">
+              <input type="text" formControlName="nombre" placeholder="Nombre del equipo *" maxlength="100"
+                     [class.input-error]="equipoForm.controls.nombre.invalid && equipoForm.controls.nombre.touched" />
+              <input type="text" formControlName="delegado" placeholder="Delegado (opcional)" maxlength="100" />
+              <input type="tel" formControlName="telefono" placeholder="Teléfono (opcional)" maxlength="20"
+                     [class.input-error]="equipoForm.controls.telefono.invalid" />
+            </div>
+            <div formArrayName="jugadores" class="jugadores">
+              <span class="etiqueta">Jugadores (para registrar goleadores)</span>
+              @for (fila of jugadores.controls; track fila; let i = $index) {
+                <div class="jugador" [formGroupName]="i">
+                  <input type="number" formControlName="numeroCamiseta" placeholder="N.º" min="0" max="99" class="num" />
+                  <input type="text" formControlName="nombre" placeholder="Nombre del jugador" maxlength="100" />
+                  <button type="button" class="quitar" (click)="quitarFila(i)" aria-label="Quitar jugador">✕</button>
+                </div>
+              }
+              <button type="button" class="link" (click)="agregarFila()">+ Agregar jugador</button>
+            </div>
+            <button type="submit" class="primary" [disabled]="procesando()">
+              {{ procesando() ? 'Inscribiendo...' : 'Inscribir equipo' }}
+            </button>
+          </form>
+        }
+
+        <div class="accion-principal">
+          @if (confirmandoFixture()) {
+            <p class="pregunta">
+              Se sortearán los grupos y se crearán los partidos. <b>Las inscripciones se cerrarán.</b> ¿Continuar?
+            </p>
+            <button type="button" class="primary" [disabled]="procesando()" (click)="generarFixture()">Sí, generar fixture</button>
+            <button type="button" class="secondary" (click)="confirmandoFixture.set(false)">Cancelar</button>
+          } @else {
+            <button type="button" class="primary grande" [disabled]="!cantidadValida() || procesando()"
+                    (click)="confirmandoFixture.set(true)">Generar fixture</button>
+            @if (!cantidadValida()) {
+              <small class="ayuda">Inscribe 8, 10, 12, 14 o 16 equipos para habilitarlo.</small>
+            }
+          }
+        </div>
+      </div>
+    }
+
+    <!-- ===== 2) Torneo en curso o finalizado ===== -->
+    @if (partidos().length > 0) {
+      @if (puedeGenerarLlaves()) {
+        <div class="accion-principal destacado">
+          <p>✔ Terminó la fase de grupos. Ya puedes generar las llaves con los 2 primeros de cada grupo.</p>
+          <button type="button" class="primary grande" [disabled]="procesando()" (click)="generarLlaves()">Generar llaves</button>
+        </div>
+      } @else if (enCurso() && !hayEliminatoria()) {
+        <p class="ayuda">Faltan {{ pendientesGrupos() }} partido(s) de grupos para poder generar las llaves.</p>
+      }
+
+      @if (partidoEditando(); as p) {
+        <app-resultado-form [partido]="p" [local]="equipo(p.idLocal)" [visitante]="equipo(p.idVisitante)"
+                            (guardado)="resultadoGuardado($event)" (cancelar)="partidoEditando.set(null)" />
+      }
+
+      @if (hayEliminatoria()) {
+        <div class="bloque">
+          <h2>Llaves</h2>
+          <app-llaves [partidos]="partidos()" [grupos]="posiciones().length" [campeon]="c.campeon" />
+        </div>
+      }
+
+      <div class="dos-columnas">
+        <div class="bloque">
+          <h2>Partidos</h2>
+          <app-lista-partidos [partidos]="partidos()" [editables]="editables()" (editar)="editarPartido($event)" />
+        </div>
+        <div class="bloque">
+          <h2>Posiciones</h2>
+          <app-tabla-posiciones [grupos]="posiciones()" />
+        </div>
+      </div>
+    }
+  } @else {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+</section>

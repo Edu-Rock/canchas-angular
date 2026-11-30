@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Router, provideRouter } from '@angular/router';
 import { authInterceptor } from './auth.interceptor';
 import { AuthService } from '../services/auth.service';
+import { ToastService } from '../services/toast.service';
 
 describe('authInterceptor', () => {
   let http: HttpClient;
@@ -60,5 +61,12 @@ describe('authInterceptor', () => {
 
     expect(auth.autenticado()).toBe(false);
     expect(navegar).toHaveBeenCalledWith(['/login'], expect.anything());
+    expect(TestBed.inject(ToastService).toasts()[0].titulo).toBe('Tu sesión expiró');
+  });
+
+  it('sin conexión con el backend muestra un toast de error', () => {
+    http.get(`${API}/canchas`).subscribe({ error: () => undefined });
+    httpMock.expectOne(`${API}/canchas`).error(new ProgressEvent('error'), { status: 0 });
+    expect(TestBed.inject(ToastService).toasts()[0].titulo).toBe('Sin conexión con el servidor');
   });
 });

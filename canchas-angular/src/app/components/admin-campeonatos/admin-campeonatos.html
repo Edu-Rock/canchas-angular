@@ -1,0 +1,44 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1>Administrar campeonatos</h1>
+      <p class="intro">Crea torneos, inscribe equipos y registra resultados.</p>
+    </div>
+    <a class="primary-button" routerLink="/admin/campeonatos/nuevo">+ Nuevo campeonato</a>
+  </div>
+
+  @if (errorMessage()) { <p class="error">{{ errorMessage() }}</p> }
+
+  @if (loading()) {
+    <p class="message">Cargando campeonatos...</p>
+  } @else {
+    <table class="tabla">
+      <thead>
+        <tr><th>Nombre</th><th>Inicio</th><th>Estado</th><th>Campeón</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        @for (c of campeonatos(); track c.id) {
+          <tr>
+            <td>{{ c.nombre }}</td>
+            <td>{{ c.fechaInicio }}</td>
+            <td><span class="badge" [class]="'estado-' + c.estado">{{ c.estado }}</span></td>
+            <td>{{ c.campeon ?? '—' }}</td>
+            <td class="acciones">
+              @if (confirmandoId() === c.id) {
+                <span class="pregunta">¿Eliminar con todos sus equipos y partidos?</span>
+                <button type="button" class="danger" [disabled]="eliminandoId() === c.id" (click)="eliminar(c)">Sí</button>
+                <button type="button" class="secondary" (click)="confirmandoId.set(null)">No</button>
+              } @else {
+                <a class="primary" [routerLink]="['/admin/campeonatos', c.id, 'gestion']">Gestionar</a>
+                <a class="secondary" [routerLink]="['/admin/campeonatos', c.id, 'editar']">Editar</a>
+                <button type="button" class="danger-outline" (click)="pedirConfirmacion(c.id)">Eliminar</button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="vacio">No hay campeonatos. Crea el primero con "+ Nuevo campeonato".</td></tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

@@ -1,0 +1,51 @@
+<div class="panel">
+  <div class="cabecera">
+    <h3>{{ titulo() }}</h3>
+    <button type="button" class="cerrar" (click)="cancelar.emit()" aria-label="Cerrar">✕</button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <div class="marcador">
+      <label class="equipo" for="golesLocal">{{ partido().local }}</label>
+      <input id="golesLocal" type="number" min="0" max="99" formControlName="golesLocal" />
+      <span class="guion">-</span>
+      <input id="golesVisitante" type="number" min="0" max="99" formControlName="golesVisitante" />
+      <label class="equipo" for="golesVisitante">{{ partido().visitante }}</label>
+    </div>
+
+    @if (pidePenales()) {
+      <div class="penales">
+        <span>Empate: definición por penales</span>
+        <div class="marcador chico">
+          <input type="number" min="0" formControlName="penalesLocal" aria-label="Penales local" />
+          <span class="guion">-</span>
+          <input type="number" min="0" formControlName="penalesVisitante" aria-label="Penales visitante" />
+        </div>
+      </div>
+    }
+
+    <h4>Goleadores <small>(opcional)</small></h4>
+    <div class="goleadores">
+      @for (eq of [local(), visitante()]; track $index) {
+        <div class="col">
+          <strong>{{ eq?.nombre }}</strong>
+          @for (j of eq?.jugadores ?? []; track j.id) {
+            <label class="jugador">
+              <span>{{ j.numeroCamiseta !== null ? j.numeroCamiseta + '. ' : '' }}{{ j.nombre }}</span>
+              <input type="number" min="0" max="99" [formControl]="control(j.id)" [attr.aria-label]="'Goles de ' + j.nombre" />
+            </label>
+          } @empty {
+            <small class="sin">Sin jugadores registrados</small>
+          }
+        </div>
+      }
+    </div>
+
+    @if (errorMessage()) { <p class="error">{{ errorMessage() }}</p> }
+
+    <div class="botones">
+      <button type="submit" [disabled]="guardando()">{{ guardando() ? 'Guardando...' : 'Guardar resultado' }}</button>
+      <button type="button" class="secundario" (click)="cancelar.emit()">Cancelar</button>
+    </div>
+  </form>
+</div>

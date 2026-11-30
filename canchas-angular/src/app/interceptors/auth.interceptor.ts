@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { API_URL } from '../api.config';
 import { AuthService } from '../services/auth.service';
+import { ToastService } from '../services/toast.service';
 
 /**
  * 1) Agrega "Authorization: Bearer <token>" a las peticiones hacia nuestra API.
@@ -13,6 +14,7 @@ import { AuthService } from '../services/auth.service';
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const router = inject(Router);
+  const toast = inject(ToastService);
 
   const esNuestraApi = req.url.startsWith(API_URL);
   const esLogin = req.url.startsWith(`${API_URL}/auth/`);
@@ -24,8 +26,12 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(peticion).pipe(
     catchError((error: unknown) => {
+      if (error instanceof HttpErrorResponse && error.status === 0 && esNuestraApi) {
+        toast.error('Sin conexión con el servidor', 'Verifica que el backend esté encendido e intenta de nuevo.');
+      }
       if (error instanceof HttpErrorResponse && error.status === 401 && esNuestraApi && !esLogin) {
         auth.logout();
+        toast.advertencia('Tu sesión expiró', 'Inicia sesión de nuevo para continuar.');
         router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
       }
       return throwError(() => error);

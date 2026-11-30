@@ -1,0 +1,56 @@
+.page { max-width: 1200px; margin: 32px auto; padding: 0 20px; color: #1f2937; }
+.back { color: #2563eb; text-decoration: none; font-weight: 600; }
+.cabecera { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+h1 { margin: 12px 0 4px; }
+.sub { color: #64748b; display: flex; gap: 8px; align-items: center; margin: 0; }
+.ver { margin-top: 16px; color: #2563eb; font-weight: 600; text-decoration: none; }
+.pasos { display: flex; gap: 8px; flex-wrap: wrap; list-style: none; padding: 0; margin: 18px 0; counter-reset: paso; }
+.pasos li { counter-increment: paso; padding: 8px 14px; border-radius: 999px; background: #f1f5f9; color: #64748b; font-size: 14px; font-weight: 600; }
+.pasos li::before { content: counter(paso) ". "; }
+.pasos li.hecho { background: #dcfce7; color: #166534; }
+.pasos li.hecho::before { content: "✔ "; }
+.pasos li.actual { background: #2563eb; color: white; }
+.bloque { margin-top: 20px; padding: 18px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; }
+.bloque h2 { margin: 0 0 10px; font-size: 19px; }
+.ayuda { color: #64748b; font-size: 14px; }
+.ok { color: #166534; }
+.equipos { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; margin: 12px 0; }
+.equipo { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; background: #fff; border: 1px solid #dbe3ee; border-radius: 8px; }
+.equipo small { display: block; color: #64748b; font-size: 12px; }
+.form-equipo { display: flex; flex-direction: column; gap: 10px; padding: 16px; background: #fff; border: 1px solid #dbe3ee; border-radius: 10px; }
+.form-equipo h3 { margin: 0; font-size: 16px; }
+.fila { display: flex; gap: 8px; flex-wrap: wrap; }
+.fila input { flex: 1; min-width: 160px; }
+input { padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+.input-error { border-color: #dc2626; }
+.jugadores { display: flex; flex-direction: column; gap: 6px; }
+.etiqueta { font-weight: 600; font-size: 14px; }
+.jugador { display: flex; gap: 6px; align-items: center; }
+.jugador input:not(.num) { flex: 1; }
+.num { width: 70px; }
+.quitar { border: none; background: #fee2e2; color: #b91c1c; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.link { align-self: flex-start; border: none; background: none; color: #2563eb; font-weight: 600; cursor: pointer; padding: 4px 0; }
+button { padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px; }
+.primary { color: white; background: #2563eb; border: none; }
+.primary:disabled { background: #93c5fd; cursor: default; }
+.primary.grande { padding: 12px 22px; font-size: 16px; }
+.secondary { color: #1e3a8a; background: #e0e7ff; border: none; }
+.danger { color: white; background: #dc2626; border: none; }
+.danger-outline { color: #b91c1c; background: white; border: 1px solid #fca5a5; }
+.acciones { display: flex; gap: 6px; }
+.accion-principal { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+.accion-principal.destacado { padding: 14px 16px; background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; }
+.accion-principal.destacado p { margin: 0; color: #166534; font-weight: 600; flex: 1; }
+.pregunta { margin: 0; color: #92400e; }
+.dos-columnas { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 900px) { .dos-columnas { grid-template-columns: 1fr; } }
+.campeon { margin-top: 14px; padding: 12px 16px; background: #fffbeb; border: 2px solid #f59e0b; border-radius: 10px; color: #92400e; font-size: 18px; }
+.badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.estado-INSCRIPCIONES { background: #dbeafe; color: #1e40af; }
+.estado-EN_CURSO { background: #dcfce7; color: #166534; }
+.estado-FINALIZADO { background: #fef3c7; color: #92400e; }
+.estado-CANCELADO { background: #e5e7eb; color: #374151; }
+.vacio { color: #64748b; }
+.message { color: #2563eb; font-weight: 600; }
+.error { padding: 10px 14px; color: #991b1b; background: #fee2e2; border-radius: 8px; font-weight: 600; }
+.success { padding: 10px 14px; color: #166534; background: #dcfce7; border-radius: 8px; font-weight: 600; }

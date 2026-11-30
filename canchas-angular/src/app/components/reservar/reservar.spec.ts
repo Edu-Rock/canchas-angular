@@ -4,6 +4,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Reservar } from './reservar';
 import { AuthService } from '../../services/auth.service';
+import { ToastService } from '../../services/toast.service';
 import { Disponibilidad } from '../../models/reserva';
 
 describe('Reservar', () => {
@@ -97,6 +98,8 @@ describe('Reservar', () => {
     httpMock.expectOne((r) => r.url === `${API}/reservas/disponibilidad`).flush(disponibilidad);
 
     expect(component.reservaCreada()?.id).toBe(7);
+    expect(TestBed.inject(ToastService).toasts()[0]).toEqual(
+      expect.objectContaining({ tipo: 'exito', titulo: 'Reserva #7 confirmada' }));
   });
 
   it('si el backend responde 409 (doble reserva) muestra el mensaje y recarga la grilla', async () => {
@@ -112,7 +115,8 @@ describe('Reservar', () => {
     httpMock.expectOne((r) => r.url === `${API}/reservas/disponibilidad`).flush(disponibilidad);
     await fixture.whenStable();
 
-    expect((fixture.nativeElement as HTMLElement).querySelector('.error')?.textContent)
-      .toContain('ya se encuentra reservado');
+    const toast = TestBed.inject(ToastService).toasts().find((t) => t.tipo === 'error');
+    expect(toast?.titulo).toBe('Horario no disponible');
+    expect(toast?.detalle).toContain('ya se encuentra reservado');
   });
 });

@@ -9,6 +9,7 @@ import { AuthService } from '../../services/auth.service';
 import { Cancha } from '../../models/cancha';
 import { Disponibilidad, Reserva, ReservaRequest, hhmm, hoyISO } from '../../models/reserva';
 import { mensajeDeError } from '../../models/api-error';
+import { ToastService } from '../../services/toast.service';
 
 /** Un bloque de 1 hora de la grilla ("18:00" → "19:00") y si se puede reservar. */
 interface Slot {
@@ -37,6 +38,7 @@ export class Reservar implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly auth = inject(AuthService);
+  private readonly toast = inject(ToastService);
 
   readonly hoy = hoyISO();
   readonly duraciones = [1, 2, 3, 4];
@@ -180,17 +182,20 @@ export class Reservar implements OnInit {
       next: (reserva) => {
         this.guardando.set(false);
         this.reservaCreada.set(reserva);
+        this.toast.exito(`Reserva #${reserva.id} confirmada`,
+          `${reserva.canchaNombre}, ${reserva.fechaReserva} ${hhmm(reserva.horaInicio)}–${hhmm(reserva.horaFin)} · S/ ${reserva.totalPago}`);
         this.cliente.reset({ clienteNombre: '', clienteTelefono: '', duracion: 1 });
         this.consultar(); // refresca la grilla: el horario ya aparece ocupado
       },
       error: (err: HttpErrorResponse) => {
         this.guardando.set(false);
         // 409: alguien reservó ese horario antes (doble reserva evitada por el backend).
-        // Primero se recarga la grilla (eso limpia mensajes) y luego se muestra el error.
         if (err.status === 409) {
-          this.consultar();
+          this.consultar(); // la grilla se actualiza y muestra el horario ocupado
+          this.toast.error('Horario no disponible', mensajeDeError(err, 'Ese horario ya fue reservado.'));
+        } else if (err.status !== 0) {
+          this.toast.error('No se pudo registrar la reserva', mensajeDeError(err, 'Intenta nuevamente.'));
         }
-        this.errorMessage.set(mensajeDeError(err, 'No fue posible registrar la reserva.'));
       }
     });
   }

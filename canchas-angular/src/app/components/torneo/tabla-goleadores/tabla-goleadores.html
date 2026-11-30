@@ -1,0 +1,19 @@
+@if (goleadores().length === 0) {
+  <p class="vacio">Todavía no hay goles registrados.</p>
+} @else {
+  <table>
+    <thead>
+      <tr><th>#</th><th class="izq">Jugador</th><th class="izq">Equipo</th><th>Goles</th></tr>
+    </thead>
+    <tbody>
+      @for (g of goleadores(); track g.idJugador) {
+        <tr [class.lider]="g.posicion === 1">
+          <td>{{ g.posicion }}</td>
+          <td class="izq">{{ g.jugador }}</td>
+          <td class="izq">{{ g.equipo }}</td>
+          <td class="goles">{{ g.goles }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
