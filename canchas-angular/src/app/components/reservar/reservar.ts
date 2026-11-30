@@ -99,7 +99,19 @@ export class Reservar implements OnInit {
 
   readonly total = computed(() => (this.disponibilidad()?.precioHora ?? 0) * this.duracion());
 
+  /** Hora que llegó en la URL (?hora=20:00) para seleccionarla cuando cargue la grilla. */
+  private horaPendiente: string | null = null;
+
   ngOnInit(): void {
+    // Preselección desde las tarjetas de inicio: /reservar?cancha=1&fecha=2026-12-05&hora=20:00
+    const params = this.route.snapshot.queryParamMap;
+    const fechaUrl = params.get('fecha');
+    if (fechaUrl && /^\d{4}-\d{2}-\d{2}$/.test(fechaUrl) && fechaUrl >= this.hoy) {
+      this.busqueda.controls.fecha.setValue(fechaUrl, { emitEvent: false });
+    }
+    const horaUrl = params.get('hora');
+    this.horaPendiente = horaUrl && /^\d{2}:00$/.test(horaUrl) ? horaUrl : null;
+
     this.canchaService.getCanchas().subscribe({
       next: (lista) => {
         this.canchas.set(lista);
@@ -133,6 +145,13 @@ export class Reservar implements OnInit {
       next: (d) => {
         this.disponibilidad.set(d);
         this.cargando.set(false);
+        if (this.horaPendiente) {
+          const slot = this.slots().find((s) => s.inicio === this.horaPendiente && s.estado === 'libre');
+          this.horaPendiente = null;
+          if (slot) {
+            this.seleccionar(slot);
+          }
+        }
       },
       error: (err: HttpErrorResponse) => {
         this.disponibilidad.set(null);

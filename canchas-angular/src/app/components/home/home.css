@@ -1,7 +1,12 @@
 .home {
-  max-width: 900px;
-  margin: 70px auto;
-  padding: 30px;
+  max-width: 1150px;
+  margin: 40px auto;
+  padding: 0 20px 40px;
+}
+
+.recinto {
+  font-weight: 600;
+  color: #166534 !important;
 }
 
 .home p {

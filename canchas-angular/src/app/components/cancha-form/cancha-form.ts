@@ -3,11 +3,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CanchaService } from '../../services/cancha.service';
-import { CanchaRequest, ESTADOS_CANCHA, EstadoCancha } from '../../models/cancha';
+import { CanchaRequest, ESTADOS_CANCHA, EstadoCancha, MODALIDADES, Modalidad } from '../../models/cancha';
 import { ApiError, mensajeDeError } from '../../models/api-error';
 import { ToastService } from '../../services/toast.service';
 
-type Campo = 'nombre' | 'tipoGrass' | 'precioHora' | 'estado';
+type Campo = 'nombre' | 'tipoGrass' | 'precioHora' | 'estado' | 'imagenUrl' | 'modalidad' | 'capacidadJugadores';
 
 /**
  * Formulario reactivo para crear (POST) y editar (PUT) una cancha.
@@ -30,12 +30,26 @@ export class CanchaForm implements OnInit {
   private readonly toast = inject(ToastService);
 
   readonly estados = ESTADOS_CANCHA;
+  readonly modalidades = MODALIDADES;
+
+  /** Al elegir modalidad, sugiere la capacidad (ej. Fútbol 7 = 14) si el campo está vacío. */
+  sugerirCapacidad(): void {
+    const m = MODALIDADES.find((x) => x.valor === this.form.controls.modalidad.value);
+    const capacidad = this.form.controls.capacidadJugadores;
+    if (m && (capacidad.value === null || String(capacidad.value) === '')) {
+      capacidad.setValue(m.jugadores);
+    }
+  }
 
   readonly form = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.maxLength(100)]],
     tipoGrass: ['', [Validators.required, Validators.maxLength(50)]],
     precioHora: [0, [Validators.required, Validators.min(0.01)]],
-    estado: ['DISPONIBLE' as EstadoCancha, [Validators.required]]
+    estado: ['DISPONIBLE' as EstadoCancha, [Validators.required]],
+    // Opcionales (tarjetas de disponibilidad)
+    modalidad: ['' as Modalidad | ''],
+    capacidadJugadores: [null as number | null, [Validators.min(2), Validators.max(30)]],
+    imagenUrl: ['', [Validators.maxLength(500), Validators.pattern(/^$|^https?:\/\/.+/)]]
   });
 
   /** id de la cancha en modo edición; null en modo crear. */
@@ -60,7 +74,10 @@ export class CanchaForm implements OnInit {
           nombre: cancha.nombre,
           tipoGrass: cancha.tipoGrass,
           precioHora: cancha.precioHora,
-          estado: cancha.estado
+          estado: cancha.estado,
+          modalidad: cancha.modalidad ?? '',
+          capacidadJugadores: cancha.capacidadJugadores ?? null,
+          imagenUrl: cancha.imagenUrl ?? ''
         });
         this.cargando.set(false);
       },
@@ -82,7 +99,11 @@ export class CanchaForm implements OnInit {
       nombre: valores.nombre.trim(),
       tipoGrass: valores.tipoGrass.trim(),
       precioHora: Number(valores.precioHora),
-      estado: valores.estado
+      estado: valores.estado,
+      modalidad: valores.modalidad || null,
+      capacidadJugadores: valores.capacidadJugadores === null || String(valores.capacidadJugadores) === ''
+        ? null : Number(valores.capacidadJugadores),
+      imagenUrl: valores.imagenUrl.trim() || null
     };
 
     this.guardando.set(true);
@@ -121,6 +142,9 @@ export class CanchaForm implements OnInit {
     const errores = this.form.controls[campo].errors;
     if (errores?.['required']) return 'Este campo es obligatorio.';
     if (errores?.['maxlength']) return `Máximo ${errores['maxlength'].requiredLength} caracteres.`;
+    if (errores?.['min'] && campo === 'capacidadJugadores') return 'Entre 2 y 30 jugadores.';
+    if (errores?.['max']) return 'Entre 2 y 30 jugadores.';
+    if (errores?.['pattern']) return 'Debe ser una URL que empiece con http:// o https://';
     if (errores?.['min']) return 'El precio debe ser mayor a 0.';
     return this.erroresServidor()[campo] ?? '';
   }

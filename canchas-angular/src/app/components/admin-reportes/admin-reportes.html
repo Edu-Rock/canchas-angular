@@ -1,0 +1,114 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <a class="back" routerLink="/admin">← Panel de administración</a>
+      <h1>Reportes</h1>
+      <p class="intro">Ingresos, ocupación y horas pico del recinto. Las reservas canceladas no suman ingresos.</p>
+    </div>
+    <button type="button" class="csv" [disabled]="descargando() || !reporte()" (click)="descargarCsv()">
+      {{ descargando() ? 'Descargando...' : '⬇ Exportar CSV' }}
+    </button>
+  </div>
+
+  <div class="filtros">
+    <div class="periodos" role="group" aria-label="Período del reporte">
+      @for (p of periodos; track p.id) {
+        <button type="button" [class.activo]="periodo() === p.id" [attr.aria-pressed]="periodo() === p.id"
+                (click)="elegir(p.id)">{{ p.titulo }}</button>
+      }
+    </div>
+    <div class="rango">
+      <label>Desde <input type="date" [(ngModel)]="desde" (change)="periodo.set('personalizado')" /></label>
+      <label>Hasta <input type="date" [(ngModel)]="hasta" (change)="periodo.set('personalizado')" /></label>
+      <button type="button" class="aplicar" (click)="consultar()">Aplicar</button>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="message">Generando reporte...</p>
+  } @else if (reporte(); as r) {
+    <!-- Indicadores -->
+    <div class="kpis">
+      <div class="kpi destacado"><span>Ingresos</span><strong>{{ soles(r.indicadores.ingresos) }}</strong></div>
+      <div class="kpi"><span>Reservas</span><strong>{{ r.indicadores.reservas }}</strong></div>
+      <div class="kpi"><span>Horas reservadas</span><strong>{{ r.indicadores.horasReservadas }} h</strong></div>
+      <div class="kpi"><span>Ocupación</span><strong>{{ r.indicadores.ocupacion }} %</strong></div>
+      <div class="kpi"><span>Ticket promedio</span><strong>{{ soles(r.indicadores.ticketPromedio) }}</strong></div>
+      <div class="kpi"><span>Cancelaciones</span><strong>{{ r.indicadores.canceladas }}</strong>
+        <small>{{ r.indicadores.tasaCancelacion }} % del total</small></div>
+    </div>
+
+    @if (sinDatos()) {
+      <p class="vacio">No hay reservas en este período. Prueba con otro rango de fechas.</p>
+    } @else {
+      <div class="dos">
+        <!-- Ingresos por mes -->
+        <article class="panel">
+          <h2>Ingresos por mes</h2>
+          <div class="columnas">
+            @for (m of r.ingresosPorMes; track m.mes) {
+              <div class="columna" [title]="m.reservas + ' reservas'">
+                <span class="valor">{{ soles(m.ingresos) }}</span>
+                <div class="barra-v"><span [style.height.%]="alturaBarra(m.ingresos)"></span></div>
+                <span class="etiqueta">{{ nombreMes(m.mes) }}</span>
+              </div>
+            }
+          </div>
+        </article>
+
+        <!-- Ocupación por cancha -->
+        <article class="panel">
+          <h2>Ocupación por cancha</h2>
+          <ul class="canchas">
+            @for (c of r.porCancha; track c.idCancha) {
+              <li>
+                <div class="fila"><strong>{{ c.cancha }}</strong><span>{{ c.ocupacion }} %</span></div>
+                <div class="barra-h"><span [style.width.%]="c.ocupacion"></span></div>
+                <small>{{ c.reservas }} reservas · {{ c.horas }} h · {{ soles(c.ingresos) }}</small>
+              </li>
+            }
+          </ul>
+        </article>
+      </div>
+
+      <!-- Mapa de calor -->
+      <article class="panel">
+        <h2>Horas pico <small>(horas reservadas por día y hora)</small></h2>
+        <div class="mapa" [style.grid-template-columns]="'44px repeat(' + r.mapaCalor.horas.length + ', minmax(26px, 1fr))'">
+          <span></span>
+          @for (h of r.mapaCalor.horas; track h) {
+            <span class="hora">{{ h }}</span>
+          }
+          @for (dia of r.mapaCalor.dias; track dia; let d = $index) {
+            <span class="dia">{{ dia }}</span>
+            @for (v of r.mapaCalor.valores[d]; track $index; let h = $index) {
+              <span class="celda" [style.background]="'rgba(22, 101, 52, ' + intensidad(v) + ')'"
+                    [class.oscura]="intensidad(v) > 0.55"
+                    [title]="dia + ' ' + r.mapaCalor.horas[h] + ':00 → ' + v + ' h reservadas'">{{ v || '' }}</span>
+            }
+          }
+        </div>
+      </article>
+
+      <!-- Clientes frecuentes -->
+      <article class="panel">
+        <h2>Clientes frecuentes</h2>
+        <table>
+          <thead><tr><th>#</th><th>Cliente</th><th>Teléfono</th><th>Reservas</th><th>Horas</th><th>Gasto</th></tr></thead>
+          <tbody>
+            @for (c of r.clientesFrecuentes; track $index; let i = $index) {
+              <tr>
+                <td>{{ i + 1 }}</td><td>{{ c.nombre }}</td><td>{{ c.telefono || '—' }}</td>
+                <td>{{ c.reservas }}</td><td>{{ c.horas }}</td><td>{{ soles(c.gasto) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </article>
+    }
+  }
+</section>

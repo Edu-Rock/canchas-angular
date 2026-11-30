@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
-import { Cancha, CanchaRequest } from '../models/cancha';
+import { CambioEstadoCancha, Cancha, CanchaRequest, DisponibilidadDia, EstadoCancha } from '../models/cancha';
 import { PageResponse } from '../models/page-response';
 import { API_URL } from '../api.config';
 
@@ -26,6 +26,11 @@ export class CanchaService {
     return this.listar(0, 100).pipe(map((respuesta) => respuesta.contenido));
   }
 
+  /** GET /api/canchas/disponibilidad?fecha=yyyy-MM-dd → resumen del día de todas las canchas. Público. */
+  disponibilidadDia(fecha: string): Observable<DisponibilidadDia[]> {
+    return this.http.get<DisponibilidadDia[]>(`${this.apiUrl}/disponibilidad`, { params: new HttpParams().set('fecha', fecha) });
+  }
+
   /** GET /api/canchas/{id}. Público. */
   obtener(id: number): Observable<Cancha> {
     return this.http.get<Cancha>(`${this.apiUrl}/${id}`);
@@ -39,6 +44,11 @@ export class CanchaService {
   /** PUT /api/canchas/{id} → 200 con la cancha actualizada. Requiere JWT. */
   actualizar(id: number, cancha: CanchaRequest): Observable<Cancha> {
     return this.http.put<Cancha>(`${this.apiUrl}/${id}`, cancha);
+  }
+
+  /** PATCH /api/canchas/{id}/estado → cambia solo el estado. Requiere JWT. */
+  cambiarEstado(id: number, estado: EstadoCancha): Observable<CambioEstadoCancha> {
+    return this.http.patch<CambioEstadoCancha>(`${this.apiUrl}/${id}/estado`, { estado });
   }
 
   /** DELETE /api/canchas/{id} → 204. Requiere JWT. */

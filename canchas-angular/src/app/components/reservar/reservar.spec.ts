@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Reservar } from './reservar';
@@ -118,5 +118,32 @@ describe('Reservar', () => {
     const toast = TestBed.inject(ToastService).toasts().find((t) => t.tipo === 'error');
     expect(toast?.titulo).toBe('Horario no disponible');
     expect(toast?.detalle).toContain('ya se encuentra reservado');
+  });
+
+  it('preselecciona fecha y hora que llegan desde las tarjetas de inicio', async () => {
+    TestBed.resetTestingModule();
+    localStorage.clear();
+    await TestBed.configureTestingModule({
+      imports: [Reservar],
+      providers: [
+        provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({ cancha: '1', fecha: '2099-01-01', hora: '10:00' }) } } }
+      ]
+    }).compileComponents();
+    httpMock = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(Reservar);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.busqueda.controls.fecha.value).toBe('2099-01-01');
+    httpMock.expectOne((r) => r.url === `${API}/canchas`).flush({
+      contenido: [{ id: 1, nombre: 'Cancha Norte', tipoGrass: 'Sintético', precioHora: 80, estado: 'DISPONIBLE' }],
+      pagina: 0, tamanio: 100, totalElementos: 1, totalPaginas: 1
+    });
+    const req = httpMock.expectOne((r) => r.url === `${API}/reservas/disponibilidad`);
+    expect(req.request.params.get('fecha')).toBe('2099-01-01');
+    req.flush(disponibilidad);
+
+    expect(component.inicioSeleccionado()).toBe('10:00');
   });
 });

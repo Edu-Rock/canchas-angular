@@ -12,6 +12,7 @@ import { CampeonatoDetalle } from './components/campeonato-detalle/campeonato-de
 import { AdminCampeonatos } from './components/admin-campeonatos/admin-campeonatos';
 import { CampeonatoForm } from './components/campeonato-form/campeonato-form';
 import { AdminTorneo } from './components/admin-torneo/admin-torneo';
+import { AdminReportes } from './components/admin-reportes/admin-reportes';
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
@@ -33,7 +34,8 @@ export const routes: Routes = [
       { path: 'campeonatos', component: AdminCampeonatos, title: 'Administrar campeonatos' },
       { path: 'campeonatos/nuevo', component: CampeonatoForm, title: 'Nuevo campeonato' },
       { path: 'campeonatos/:id/editar', component: CampeonatoForm, title: 'Editar campeonato' },
-      { path: 'campeonatos/:id/gestion', component: AdminTorneo, title: 'Gestionar torneo' }
+      { path: 'campeonatos/:id/gestion', component: AdminTorneo, title: 'Gestionar torneo' },
+      { path: 'reportes', component: AdminReportes, title: 'Reportes' }
     ]
   },
   { path: '**', redirectTo: '' }

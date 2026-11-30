@@ -1,0 +1,81 @@
+<section class="hoy" aria-labelledby="titulo-hoy">
+  <div class="cabecera">
+    <h2 id="titulo-hoy">{{ diaSeleccionado().titulo }}</h2>
+    @if (!cargando()) {
+      <span class="resumen">{{ tarjetas().length }} canchas · {{ totalLibres() }} horarios libres</span>
+    }
+  </div>
+
+  <nav class="dias" aria-label="Elegir día">
+    @for (d of dias; track d.fecha) {
+      <button type="button" [class.activo]="d.fecha === diaSeleccionado().fecha"
+              [attr.aria-pressed]="d.fecha === diaSeleccionado().fecha" (click)="cargar(d)">{{ d.etiqueta }}</button>
+    }
+  </nav>
+
+  @if (cargando()) {
+    <p class="message">Consultando disponibilidad...</p>
+  } @else if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  } @else {
+    <div class="grid">
+      @for (t of tarjetas(); track t.idCancha) {
+        <article class="tarjeta" [class.apagada]="nivel(t) === 'cerrada'">
+          <div class="imagen">
+            @if (t.imagenUrl) {
+              <img [src]="t.imagenUrl" [alt]="'Foto de ' + t.nombre" loading="lazy" />
+            } @else {
+              <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" role="img" [attr.aria-label]="'Ilustración de ' + t.nombre">
+                <rect width="320" height="180" fill="#166534" />
+                <rect x="0" y="0" width="40" height="180" fill="#15803d" />
+                <rect x="80" y="0" width="40" height="180" fill="#15803d" />
+                <rect x="160" y="0" width="40" height="180" fill="#15803d" />
+                <rect x="240" y="0" width="40" height="180" fill="#15803d" />
+                <g fill="none" stroke="#bbf7d0" stroke-opacity="0.75" stroke-width="2">
+                  <rect x="12" y="12" width="296" height="156" rx="2" />
+                  <line x1="160" y1="12" x2="160" y2="168" />
+                  <circle cx="160" cy="90" r="26" />
+                  <rect x="12" y="55" width="34" height="70" />
+                  <rect x="274" y="55" width="34" height="70" />
+                </g>
+              </svg>
+            }
+            <div class="hora">
+              <small>{{ diaSeleccionado().etiqueta }}</small>
+              <strong>{{ t.proximoLibre ? hhmm(t.proximoLibre) : '—' }}</strong>
+            </div>
+            <span class="aviso" [class]="'aviso ' + nivel(t)">{{ aviso(t) }}</span>
+          </div>
+
+          <div class="cuerpo">
+            <h3>{{ t.nombre }}</h3>
+            <p class="detalle">{{ detalle(t) }}</p>
+
+            <div class="barra" [class.lleno]="nivel(t) === 'bajo'" role="progressbar" [attr.aria-valuenow]="t.horasReservadas" aria-valuemin="0"
+                 [attr.aria-valuemax]="t.horasTotales" [attr.aria-label]="'Ocupación de ' + t.nombre">
+              <span [style.width.%]="porcentajeOcupado(t)"></span>
+            </div>
+            <p class="ocupacion">{{ t.horasReservadas }} de {{ t.horasTotales }} horas reservadas</p>
+
+            <div class="pie">
+              <div class="precio">
+                <strong>S/ {{ t.precioHora }}</strong> <span>por hora</span>
+                @if (precioPorJugador(t); as pj) {
+                  <small>≈ S/ {{ pj }} por jugador</small>
+                }
+              </div>
+              @if (t.proximoLibre) {
+                <a class="reservar" routerLink="/reservar"
+                   [queryParams]="{ cancha: t.idCancha, fecha: t.fecha, hora: hhmm(t.proximoLibre) }">Reservar →</a>
+              } @else {
+                <span class="sin-horario">Sin horarios</span>
+              }
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <p class="vacio">Aún no hay canchas registradas.</p>
+      }
+    </div>
+  }
+</section>

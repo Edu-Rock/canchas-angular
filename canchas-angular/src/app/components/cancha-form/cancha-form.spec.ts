@@ -37,12 +37,13 @@ describe('CanchaForm', () => {
 
   it('modo crear: hace POST y vuelve al listado', async () => {
     const { component, httpMock, navegar } = await crearComponente(null);
-    component.form.setValue({ nombre: ' Cancha Este ', tipoGrass: 'Sintético', precioHora: 90, estado: 'DISPONIBLE' });
+    component.form.patchValue({ nombre: ' Cancha Este ', tipoGrass: 'Sintético', precioHora: 90, estado: 'DISPONIBLE' });
 
     component.onSubmit();
     const req = httpMock.expectOne(url);
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ nombre: 'Cancha Este', tipoGrass: 'Sintético', precioHora: 90, estado: 'DISPONIBLE' });
+    expect(req.request.body).toEqual({ nombre: 'Cancha Este', tipoGrass: 'Sintético', precioHora: 90, estado: 'DISPONIBLE',
+      modalidad: null, capacidadJugadores: null, imagenUrl: null });
     req.flush({ id: 3, ...req.request.body }, { status: 201, statusText: 'Created' });
 
     expect(navegar).toHaveBeenCalledWith('/admin/canchas');
@@ -65,7 +66,7 @@ describe('CanchaForm', () => {
 
   it('muestra los errores de validación que devuelve el backend (400)', async () => {
     const { fixture, component, httpMock } = await crearComponente(null);
-    component.form.setValue({ nombre: 'X', tipoGrass: 'Sintético', precioHora: 90, estado: 'DISPONIBLE' });
+    component.form.patchValue({ nombre: 'X', tipoGrass: 'Sintético', precioHora: 90, estado: 'DISPONIBLE' });
 
     component.onSubmit();
     httpMock.expectOne(url).flush(
@@ -76,5 +77,27 @@ describe('CanchaForm', () => {
 
     expect(component.mensaje('nombre')).toBe('Nombre repetido');
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Hay errores de validacion');
+  });
+
+  it('envía modalidad, capacidad e imagen, y sugiere la capacidad según la modalidad', async () => {
+    const { component, httpMock } = await crearComponente(null);
+    component.form.patchValue({ nombre: 'Cancha F7', tipoGrass: 'Sintético', precioHora: 80, modalidad: 'FUTBOL_7',
+      imagenUrl: 'https://ejemplo.pe/f7.jpg' });
+    component.sugerirCapacidad();
+    expect(component.form.controls.capacidadJugadores.value).toBe(14);
+
+    component.onSubmit();
+    const req = httpMock.expectOne(url);
+    expect(req.request.body).toEqual(expect.objectContaining({
+      modalidad: 'FUTBOL_7', capacidadJugadores: 14, imagenUrl: 'https://ejemplo.pe/f7.jpg' }));
+    req.flush({ id: 9, ...req.request.body });
+  });
+
+  it('rechaza una imagen que no es URL', async () => {
+    const { component, httpMock } = await crearComponente(null);
+    component.form.patchValue({ nombre: 'X', tipoGrass: 'Y', precioHora: 10, imagenUrl: 'foto.jpg' });
+    component.onSubmit();
+    httpMock.expectNone(url);
+    expect(component.mensaje('imagenUrl')).toContain('http');
   });
 });

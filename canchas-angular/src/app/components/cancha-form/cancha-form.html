@@ -32,6 +32,36 @@
         <small class="field-error">{{ mensaje('precioHora') }}</small>
       }
 
+      <fieldset class="detalles">
+        <legend>Detalles para las tarjetas de inicio (opcional)</legend>
+
+        <label for="modalidad">Modalidad</label>
+        <select id="modalidad" formControlName="modalidad" (change)="sugerirCapacidad()">
+          <option value="">Sin especificar</option>
+          @for (m of modalidades; track m.valor) {
+            <option [value]="m.valor">{{ m.etiqueta }}</option>
+          }
+        </select>
+
+        <label for="capacidadJugadores">Jugadores (los dos equipos)</label>
+        <input id="capacidadJugadores" type="number" formControlName="capacidadJugadores" min="2" max="30"
+               placeholder="14" [class.input-error]="invalido('capacidadJugadores')" />
+        @if (invalido('capacidadJugadores')) {
+          <small class="field-error">{{ mensaje('capacidadJugadores') }}</small>
+        }
+
+        <label for="imagenUrl">URL de la foto</label>
+        <input id="imagenUrl" type="url" formControlName="imagenUrl" maxlength="500"
+               placeholder="https://..." [class.input-error]="invalido('imagenUrl')" />
+        @if (invalido('imagenUrl')) {
+          <small class="field-error">{{ mensaje('imagenUrl') }}</small>
+        } @else if (form.controls.imagenUrl.value) {
+          <img class="preview" [src]="form.controls.imagenUrl.value" alt="Vista previa de la foto" />
+        } @else {
+          <small class="ayuda">Si la dejas vacía, la tarjeta muestra una ilustración de cancha.</small>
+        }
+      </fieldset>
+
       <label for="estado">Estado</label>
       <select id="estado" formControlName="estado" [class.input-error]="invalido('estado')">
         @for (estado of estados; track estado) {

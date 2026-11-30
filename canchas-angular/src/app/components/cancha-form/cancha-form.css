@@ -96,3 +96,31 @@ button:disabled {
   text-decoration: none;
   font-weight: 600;
 }
+
+.detalles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0 4px;
+  padding: 12px 14px 14px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+}
+
+.detalles legend {
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.preview {
+  max-height: 120px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.ayuda {
+  color: #64748b;
+  font-size: 13px;
+}
