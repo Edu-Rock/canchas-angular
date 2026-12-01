@@ -1,3 +1,6 @@
 ﻿
 # Credenciales de Google
 client_secret*.json
+
+# Zips de entrega (pesados)
+*.zip
