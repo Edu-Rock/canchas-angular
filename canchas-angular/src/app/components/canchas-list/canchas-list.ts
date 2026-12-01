@@ -1,27 +1,67 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
+import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { CanchaService } from '../../services/cancha.service';
-import { Cancha } from '../../models/cancha';
+import { ReservaService } from '../../services/reserva.service';
+import { Cancha, nombreModalidad } from '../../models/cancha';
+import { Disponibilidad, hhmm, hoyISO } from '../../models/reserva';
+import { IlustracionCancha } from '../ilustracion-cancha/ilustracion-cancha';
 
+/** Un bloque de 1 hora de la línea de horarios de hoy. */
+export interface BloqueHoy {
+  hora: string;
+  estado: 'libre' | 'reservado' | 'pasado';
+}
+
+/** Lo que muestra cada ficha: la cancha + sus horarios de hoy (si está disponible). */
+export interface FichaCancha {
+  cancha: Cancha;
+  modalidad: string;
+  capacidad: string;
+  bloques: BloqueHoy[];
+  libres: number;
+  /** "HH:00" del próximo bloque libre de hoy, o null. */
+  proximo: string | null;
+  apertura: string;
+  cierre: string;
+  /** Día que muestra la línea: hoy o, si hoy ya no queda nada libre, mañana. */
+  fecha: string;
+  dia: 'hoy' | 'mañana';
+}
+
+/**
+ * Listado público de canchas (propuesta B): ficha por cancha con ilustración o foto,
+ * modalidad, capacidad, precio y la línea de horarios de HOY (libre / reservado / ya pasó).
+ * Usa endpoints públicos: GET /api/canchas y GET /api/reservas/disponibilidad por cada cancha disponible.
+ */
 @Component({
   selector: 'app-canchas-list',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, IlustracionCancha],
   templateUrl: './canchas-list.html',
   styleUrl: './canchas-list.css'
 })
 export class CanchasList implements OnInit {
   private readonly canchaService = inject(CanchaService);
+  private readonly reservaService = inject(ReservaService);
 
-  canchas = signal<Cancha[]>([]);
-  loading = signal(true);
-  errorMessage = signal('');
+  readonly fichas = signal<FichaCancha[]>([]);
+  readonly loading = signal(true);
+  readonly errorMessage = signal('');
+  readonly hoy = hoyISO();
+  readonly manana = this.sumarDia(this.hoy);
+  readonly fechaTexto = new Date().toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' });
 
   ngOnInit(): void {
-    this.canchaService.getCanchas().subscribe({
-      next: (data) => {
-        this.canchas.set(data);
+    this.canchaService.getCanchas().pipe(
+      switchMap((canchas) => {
+        if (canchas.length === 0) return of([] as FichaCancha[]);
+        return forkJoin(canchas.map((c) => this.ficha(c)));
+      })
+    ).subscribe({
+      next: (fichas) => {
+        this.fichas.set(fichas);
         this.loading.set(false);
       },
       error: (err: HttpErrorResponse) => {
@@ -36,5 +76,73 @@ export class CanchasList implements OnInit {
         this.loading.set(false);
       }
     });
+  }
+
+  /** Para las canchas DISPONIBLES pide los horarios de hoy; si esa consulta falla, la ficha sale sin línea de horarios. */
+  private ficha(cancha: Cancha): Observable<FichaCancha> {
+    const base: FichaCancha = {
+      cancha,
+      modalidad: nombreModalidad(cancha.modalidad) || 'Por definir',
+      capacidad: cancha.capacidadJugadores ? `${cancha.capacidadJugadores} jugadores` : '—',
+      bloques: [],
+      libres: 0,
+      proximo: null,
+      apertura: '08:00',
+      cierre: '23:00',
+      fecha: this.hoy,
+      dia: 'hoy'
+    };
+    if (cancha.estado !== 'DISPONIBLE') return of(base);
+    return this.reservaService.disponibilidad(cancha.id, this.hoy).pipe(
+      switchMap((d) => {
+        const deHoy: FichaCancha = { ...base, ...this.horarios(d) };
+        if (deHoy.libres > 0) return of(deHoy);
+        // Hoy ya no queda nada libre (por ejemplo, de noche): se muestran los horarios de mañana
+        return this.reservaService.disponibilidad(cancha.id, this.manana).pipe(
+          map((m): FichaCancha => ({ ...base, ...this.horarios(m), fecha: this.manana, dia: 'mañana' })),
+          catchError(() => of(deHoy))
+        );
+      }),
+      catchError(() => of(base))
+    );
+  }
+
+  /** Arma los bloques de 1 hora entre apertura y cierre. Un bloque que ya empezó cuenta como "pasado". */
+  horarios(d: Disponibilidad, ahora: Date = new Date()): Pick<FichaCancha, 'bloques' | 'libres' | 'proximo' | 'apertura' | 'cierre'> {
+    const libres = new Set(d.libres.map((b) => hhmm(b.horaInicio)));
+    const apertura = Number(hhmm(d.horaApertura).slice(0, 2));
+    const cierre = Number(hhmm(d.horaCierre).slice(0, 2));
+    const esHoy = d.fecha === this.hoy;
+    const bloques: BloqueHoy[] = [];
+    for (let h = apertura; h < cierre; h++) {
+      const hora = `${String(h).padStart(2, '0')}:00`;
+      const pasado = esHoy && h <= ahora.getHours();
+      bloques.push({ hora, estado: pasado ? 'pasado' : libres.has(hora) ? 'libre' : 'reservado' });
+    }
+    const disponibles = bloques.filter((b) => b.estado === 'libre');
+    return {
+      bloques,
+      libres: disponibles.length,
+      proximo: disponibles[0]?.hora ?? null,
+      apertura: hhmm(d.horaApertura),
+      cierre: hhmm(d.horaCierre)
+    };
+  }
+
+  /** Marcas de la escala bajo la línea de horarios (cada 4 horas + el cierre). */
+  marcas(f: FichaCancha): string[] {
+    const horas = f.bloques.filter((_, i) => i % 4 === 0).map((b) => b.hora.slice(0, 2));
+    return [...horas, f.cierre.slice(0, 2)];
+  }
+
+  private sumarDia(iso: string): string {
+    const [a, m, d] = iso.split('-').map(Number);
+    const f = new Date(a, m - 1, d + 1);
+    return `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`;
+  }
+
+  textoBloque(b: BloqueHoy): string {
+    const textos = { libre: 'libre', reservado: 'reservado', pasado: 'ya pasó' };
+    return `${b.hora} · ${textos[b.estado]}`;
   }
 }

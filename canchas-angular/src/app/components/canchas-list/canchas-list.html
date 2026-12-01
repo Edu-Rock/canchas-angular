@@ -1,8 +1,8 @@
 <section class="page">
   <div class="page-header">
     <div>
-      <h1>Listado de canchas</h1>
-      <p class="intro">Datos obtenidos desde la API REST de Spring Boot (Supabase).</p>
+      <h1>Canchas del recinto</h1>
+      <p class="intro">Superficie, modalidad, precio y los horarios libres de hoy, para que elijas rápido.</p>
     </div>
     <a class="back-button" routerLink="/">← Volver al inicio</a>
   </div>
@@ -12,24 +12,74 @@
   } @else if (errorMessage()) {
     <p class="error">{{ errorMessage() }}</p>
   } @else {
-    <p class="count">Total de canchas: {{ canchas().length }}</p>
+    <div class="leyenda">
+      <span><i class="dot libre"></i>Libre</span>
+      <span><i class="dot reservado"></i>Reservado</span>
+      <span><i class="dot pasado"></i>Ya pasó</span>
+      <span class="fecha">{{ fichas().length }} canchas · Hoy, {{ fechaTexto }}</span>
+    </div>
 
-    <div class="canchas-grid">
-      @for (cancha of canchas(); track cancha.id) {
-        <article class="cancha-card">
-          <div class="card-top">
-            <span class="cancha-id">Cancha #{{ cancha.id }}</span>
-            <span class="badge">{{ cancha.estado }}</span>
+    <div class="fichas">
+      @for (f of fichas(); track f.cancha.id) {
+        <article class="ficha" [class.no-disponible]="f.cancha.estado !== 'DISPONIBLE'">
+          <app-ilustracion-cancha class="imagen" [tipoGrass]="f.cancha.tipoGrass" [nombre]="f.cancha.nombre"
+                                  [imagenUrl]="f.cancha.imagenUrl" [etiqueta]="f.cancha.tipoGrass" />
+
+          <div class="cuerpo">
+            <div class="cabecera">
+              <div>
+                <h2>{{ f.cancha.nombre }}</h2>
+                <p class="numero">Cancha #{{ f.cancha.id }}</p>
+              </div>
+              <span class="estado" [class]="'estado-' + f.cancha.estado">{{ f.cancha.estado }}</span>
+            </div>
+
+            <div class="datos">
+              <div><small>Modalidad</small><strong>{{ f.modalidad }}</strong></div>
+              <div><small>Capacidad</small><strong>{{ f.capacidad }}</strong></div>
+              <div><small>Precio</small><strong>S/ {{ f.cancha.precioHora }} por hora</strong></div>
+            </div>
+
+            @if (f.cancha.estado === 'DISPONIBLE') {
+              @if (f.bloques.length) {
+                <div class="horarios">
+                  <div class="horarios-titulo">
+                    <span>Horarios de {{ f.dia }} ({{ f.apertura }} – {{ f.cierre }})</span>
+                    <strong>{{ f.libres ? f.libres + ' libres · próximo ' + f.proximo : 'Sin horarios libres ' + f.dia }}</strong>
+                  </div>
+                  <div class="linea" [style.grid-template-columns]="'repeat(' + f.bloques.length + ', minmax(0, 1fr))'"
+                       role="img" [attr.aria-label]="f.libres + ' horarios libres ' + f.dia">
+                    @for (b of f.bloques; track b.hora) {
+                      <span class="bloque" [class]="b.estado" [title]="textoBloque(b)"></span>
+                    }
+                  </div>
+                  <div class="escala">
+                    @for (m of marcas(f); track $index) { <span>{{ m }}</span> }
+                  </div>
+                </div>
+              }
+
+              <div class="acciones">
+                @if (f.proximo) {
+                  <a class="principal" routerLink="/reservar"
+                     [queryParams]="{ cancha: f.cancha.id, fecha: f.fecha, hora: f.proximo }">
+                    Reservar {{ f.dia === 'mañana' ? 'mañana ' : '' }}a las {{ f.proximo }}
+                  </a>
+                }
+                <a class="secundario" routerLink="/reservar" [queryParams]="{ cancha: f.cancha.id }">
+                  {{ f.proximo ? 'Ver todos los horarios' : 'Ver otros días' }}
+                </a>
+              </div>
+            } @else {
+              <p class="aviso">
+                {{ f.cancha.estado === 'MANTENIMIENTO' ? 'En mantenimiento' : 'Fuera de servicio' }}: no recibe reservas por ahora.
+                Te avisaremos en la portada cuando vuelva a estar disponible.
+              </p>
+            }
           </div>
-          <h2>{{ cancha.nombre }}</h2>
-          <p><strong>Tipo de grass:</strong> {{ cancha.tipoGrass }}</p>
-          <p class="precio"><strong>Precio por hora:</strong> S/ {{ cancha.precioHora }}</p>
-          @if (cancha.estado === 'DISPONIBLE') {
-            <a class="reservar" routerLink="/reservar" [queryParams]="{ cancha: cancha.id }">Ver horarios y reservar →</a>
-          }
         </article>
       } @empty {
-        <p>No hay canchas registradas para mostrar.</p>
+        <p class="message">No hay canchas registradas para mostrar.</p>
       }
     </div>
   }
