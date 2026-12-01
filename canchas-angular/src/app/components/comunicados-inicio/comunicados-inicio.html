@@ -1,0 +1,32 @@
+@if (comunicados().length > 0) {
+  <section class="comunicados">
+    <h2>📣 Comunicados</h2>
+    <div class="lista">
+      @for (c of visibles(); track c.id) {
+        <article class="comunicado" [class]="'tipo-' + c.tipo.toLowerCase()" [class.fijado]="c.fijado">
+          <span class="icono" aria-hidden="true">{{ icono(c.tipo) }}</span>
+          <div class="cuerpo">
+            <div class="cabecera">
+              <strong>{{ c.titulo }}</strong>
+              @if (c.fijado) {
+                <span class="pin">📌 Fijado</span>
+              }
+            </div>
+            <p>{{ c.contenido }}</p>
+            <div class="pie">
+              <small>{{ fecha(c.fechaPublicacion) }}{{ c.automatico ? ' · aviso automático' : '' }}</small>
+              @if (c.enlace) {
+                <a [routerLink]="ruta(c.enlace)" [queryParams]="parametros(c.enlace)">Ver más →</a>
+              }
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+    @if (comunicados().length > 3) {
+      <button type="button" class="ver-todos" (click)="verTodos.set(!verTodos())">
+        {{ verTodos() ? 'Ver menos' : 'Ver los ' + comunicados().length + ' comunicados' }}
+      </button>
+    }
+  </section>
+}

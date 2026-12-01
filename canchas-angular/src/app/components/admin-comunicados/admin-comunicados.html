@@ -1,0 +1,104 @@
+<section class="page">
+  <a class="back" routerLink="/admin">← Panel de administración</a>
+  <h1>Comunicados</h1>
+  <p class="intro">
+    Lo que publiques aparece en la página de inicio. El sistema también publica <strong>avisos automáticos</strong>
+    cuando se abre un campeonato, empieza el fixture o las eliminatorias, hay campeón o una cancha entra en mantenimiento.
+  </p>
+
+  <form class="formulario" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <h2>{{ editandoId() ? 'Editar comunicado #' + editandoId() : 'Nuevo comunicado' }}</h2>
+
+    <label for="titulo">Título</label>
+    <input id="titulo" type="text" maxlength="120" formControlName="titulo" placeholder="Ej. Horario especial por feriado"
+           [class.input-error]="invalido('titulo')" />
+    @if (invalido('titulo')) {
+      <small class="field-error">El título es obligatorio (máx. 120 caracteres).</small>
+    }
+
+    <label for="contenido">Contenido</label>
+    <textarea id="contenido" rows="3" maxlength="1000" formControlName="contenido"
+              [class.input-error]="invalido('contenido')"></textarea>
+    <small class="contador">{{ form.controls.contenido.value.length }}/1000</small>
+    @if (invalido('contenido')) {
+      <small class="field-error">El contenido es obligatorio.</small>
+    }
+
+    <div class="fila">
+      <div>
+        <label for="tipo">Tipo</label>
+        <select id="tipo" formControlName="tipo">
+          @for (t of tipos; track t.valor) {
+            <option [value]="t.valor">{{ t.icono }} {{ t.nombre }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label for="venceEl">Mostrar hasta (opcional)</label>
+        <input id="venceEl" type="date" formControlName="venceEl" [min]="hoy" />
+      </div>
+      <div>
+        <label for="enlace">Enlace "Ver más" (opcional)</label>
+        <input id="enlace" type="text" formControlName="enlace" placeholder="/reservar o /campeonatos/1"
+               [class.input-error]="invalido('enlace')" />
+        @if (invalido('enlace')) {
+          <small class="field-error">Debe ser una ruta interna que empiece con /.</small>
+        }
+      </div>
+    </div>
+
+    <label class="check"><input type="checkbox" formControlName="fijado" /> 📌 Fijar arriba en la portada</label>
+
+    <div class="botones">
+      <button type="submit" class="primario" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando...' : (editandoId() ? 'Guardar cambios' : 'Publicar') }}
+      </button>
+      @if (editandoId()) {
+        <button type="button" class="secundario" (click)="limpiar()">Cancelar edición</button>
+      }
+    </div>
+  </form>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="message">Cargando comunicados...</p>
+  } @else {
+    <div class="lista">
+      @for (c of comunicados(); track c.id) {
+        <article class="item" [class.vencido]="!c.vigente">
+          <span class="icono">{{ icono(c.tipo) }}</span>
+          <div class="cuerpo">
+            <div class="cabecera">
+              <strong>{{ c.titulo }}</strong>
+              <span class="etiquetas">
+                @if (c.fijado) { <span class="etq fijado">📌 Fijado</span> }
+                @if (c.automatico) { <span class="etq auto">Automático</span> }
+                @if (!c.vigente) { <span class="etq vencido">Vencido</span> }
+              </span>
+            </div>
+            <p>{{ c.contenido }}</p>
+            <small>
+              {{ fecha(c.fechaPublicacion) }}{{ c.venceEl ? ' · hasta ' + c.venceEl : '' }}{{ c.enlace ? ' · ' + c.enlace : '' }}
+            </small>
+          </div>
+          <div class="acciones">
+            @if (confirmandoId() === c.id) {
+              <span class="pregunta">¿Eliminar?</span>
+              <button type="button" class="peligro" (click)="eliminar(c)">Sí</button>
+              <button type="button" class="secundario" (click)="confirmandoId.set(null)">No</button>
+            } @else {
+              <button type="button" class="secundario" (click)="fijar(c)">{{ c.fijado ? 'Desfijar' : 'Fijar' }}</button>
+              <button type="button" class="secundario" (click)="editar(c)">Editar</button>
+              <button type="button" class="peligro-outline" (click)="confirmandoId.set(c.id)">Eliminar</button>
+            }
+          </div>
+        </article>
+      } @empty {
+        <p class="message">Aún no hay comunicados.</p>
+      }
+    </div>
+  }
+</section>

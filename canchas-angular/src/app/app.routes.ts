@@ -2,21 +2,17 @@ import { Routes } from '@angular/router';
 import { Home } from './components/home/home';
 import { CanchasList } from './components/canchas-list/canchas-list';
 import { Login } from './components/login/login';
-import { Admin } from './components/admin/admin';
-import { AdminCanchas } from './components/admin-canchas/admin-canchas';
-import { CanchaForm } from './components/cancha-form/cancha-form';
 import { Reservar } from './components/reservar/reservar';
-import { AdminReservas } from './components/admin-reservas/admin-reservas';
 import { CampeonatosList } from './components/campeonatos-list/campeonatos-list';
 import { CampeonatoDetalle } from './components/campeonato-detalle/campeonato-detalle';
-import { AdminCampeonatos } from './components/admin-campeonatos/admin-campeonatos';
-import { CampeonatoForm } from './components/campeonato-form/campeonato-form';
-import { AdminTorneo } from './components/admin-torneo/admin-torneo';
-import { AdminReportes } from './components/admin-reportes/admin-reportes';
-import { MisReservas } from './components/mis-reservas/mis-reservas';
 import { authGuard } from './guards/auth.guard';
 import { adminGuard } from './guards/admin.guard';
 
+/**
+ * Las páginas públicas se cargan con la aplicación.
+ * Las de administración y "Mis reservas" se cargan bajo demanda (loadComponent = lazy loading):
+ * un visitante que solo mira las canchas no descarga el código del panel de administración.
+ */
 export const routes: Routes = [
   { path: '', component: Home, title: 'Inicio | Gestión de Canchas' },
   { path: 'canchas', component: CanchasList, title: 'Listado de canchas' },
@@ -24,21 +20,60 @@ export const routes: Routes = [
   { path: 'campeonatos', component: CampeonatosList, title: 'Campeonatos' },
   { path: 'campeonatos/:id', component: CampeonatoDetalle, title: 'Campeonato' },
   { path: 'login', component: Login, title: 'Iniciar sesión' },
-  { path: 'mis-reservas', component: MisReservas, canActivate: [authGuard], title: 'Mis reservas' },
+  {
+    path: 'mis-reservas',
+    canActivate: [authGuard],
+    title: 'Mis reservas',
+    loadComponent: () => import('./components/mis-reservas/mis-reservas').then((m) => m.MisReservas)
+  },
   {
     path: 'admin',
     canActivate: [adminGuard],
     children: [
-      { path: '', component: Admin, title: 'Administración' },
-      { path: 'canchas', component: AdminCanchas, title: 'Administrar canchas' },
-      { path: 'canchas/nueva', component: CanchaForm, title: 'Nueva cancha' },
-      { path: 'canchas/:id/editar', component: CanchaForm, title: 'Editar cancha' },
-      { path: 'reservas', component: AdminReservas, title: 'Reservas' },
-      { path: 'campeonatos', component: AdminCampeonatos, title: 'Administrar campeonatos' },
-      { path: 'campeonatos/nuevo', component: CampeonatoForm, title: 'Nuevo campeonato' },
-      { path: 'campeonatos/:id/editar', component: CampeonatoForm, title: 'Editar campeonato' },
-      { path: 'campeonatos/:id/gestion', component: AdminTorneo, title: 'Gestionar torneo' },
-      { path: 'reportes', component: AdminReportes, title: 'Reportes' }
+      {
+        path: '', title: 'Administración',
+        loadComponent: () => import('./components/admin/admin').then((m) => m.Admin)
+      },
+      {
+        path: 'canchas', title: 'Administrar canchas',
+        loadComponent: () => import('./components/admin-canchas/admin-canchas').then((m) => m.AdminCanchas)
+      },
+      {
+        path: 'canchas/nueva', title: 'Nueva cancha',
+        loadComponent: () => import('./components/cancha-form/cancha-form').then((m) => m.CanchaForm)
+      },
+      {
+        path: 'canchas/:id/editar', title: 'Editar cancha',
+        loadComponent: () => import('./components/cancha-form/cancha-form').then((m) => m.CanchaForm)
+      },
+      {
+        path: 'reservas', title: 'Reservas',
+        loadComponent: () => import('./components/admin-reservas/admin-reservas').then((m) => m.AdminReservas)
+      },
+      {
+        path: 'campeonatos', title: 'Administrar campeonatos',
+        loadComponent: () => import('./components/admin-campeonatos/admin-campeonatos').then((m) => m.AdminCampeonatos)
+      },
+      {
+        path: 'campeonatos/nuevo', title: 'Nuevo campeonato',
+        loadComponent: () => import('./components/campeonato-form/campeonato-form').then((m) => m.CampeonatoForm)
+      },
+      {
+        path: 'campeonatos/:id/editar', title: 'Editar campeonato',
+        loadComponent: () => import('./components/campeonato-form/campeonato-form').then((m) => m.CampeonatoForm)
+      },
+      {
+        path: 'campeonatos/:id/gestion', title: 'Gestionar torneo',
+        loadComponent: () => import('./components/admin-torneo/admin-torneo').then((m) => m.AdminTorneo)
+      },
+      {
+        path: 'reportes', title: 'Reportes',
+        loadComponent: () => import('./components/admin-reportes/admin-reportes').then((m) => m.AdminReportes)
+      },
+      {
+        path: 'comunicados', title: 'Comunicados',
+        loadComponent: () => import('./components/admin-comunicados/admin-comunicados').then((m) => m.AdminComunicados)
+      }
     ]
   },
   { path: '**', redirectTo: '' }

@@ -1,0 +1,210 @@
+.page {
+  max-width: 1000px;
+  margin: 32px auto;
+  padding: 0 20px 40px;
+  color: #1f2937;
+}
+
+.back {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.intro {
+  color: #64748b;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 18px 0 24px;
+  padding: 18px;
+  background: white;
+  border: 1px solid #dbe3ee;
+  border-radius: 12px;
+}
+
+.formulario h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+label {
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+input[type='text'],
+input[type='date'],
+textarea,
+select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.contador {
+  align-self: flex-end;
+  color: #94a3b8;
+}
+
+.input-error {
+  border-color: #dc2626 !important;
+}
+
+.field-error {
+  color: #b91c1c;
+}
+
+.botones {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+button {
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primario {
+  color: white;
+  background: #2563eb;
+  border: none;
+}
+
+.primario:disabled {
+  background: #93c5fd;
+}
+
+.secundario {
+  color: #1e3a8a;
+  background: #e0e7ff;
+  border: none;
+}
+
+.peligro {
+  color: white;
+  background: #dc2626;
+  border: none;
+}
+
+.peligro-outline {
+  color: #b91c1c;
+  background: white;
+  border: 1px solid #fca5a5;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.item.vencido {
+  opacity: 0.55;
+}
+
+.icono {
+  font-size: 22px;
+}
+
+.cuerpo {
+  flex: 1;
+  min-width: 0;
+}
+
+.cuerpo p {
+  margin: 4px 0;
+  color: #475569;
+  white-space: pre-line;
+}
+
+.cuerpo small {
+  color: #94a3b8;
+}
+
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.etiquetas {
+  display: flex;
+  gap: 6px;
+}
+
+.etq {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.etq.fijado {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.etq.auto {
+  color: #1e3a8a;
+  background: #dbeafe;
+}
+
+.etq.vencido {
+  color: #475569;
+  background: #e2e8f0;
+}
+
+.acciones {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.pregunta {
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+.message {
+  color: #64748b;
+}
+
+.error {
+  color: #b91c1c;
+  font-weight: 600;
+}
