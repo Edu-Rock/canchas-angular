@@ -1,7 +1,7 @@
-﻿# Fase 2 frontend (PATCH): escribe los archivos nuevos y modificados en su ruta exacta.
-# Uso: powershell -ExecutionPolicy Bypass -File C:\Angular\fase2-frontend.ps1
-$base = 'C:\Angular\canchas-angular\src\app'
-if (-not (Test-Path $base)) { Write-Host "No existe $base" -ForegroundColor Red; exit 1 }
+﻿# Fase 2 frontend pendiente (PATCH de estados, version actual de los archivos): escribe los archivos nuevos y modificados en su ruta exacta.
+# Uso: powershell -ExecutionPolicy Bypass -File C:\Angular\fase2-frontend-pendiente.ps1
+$base = 'C:\Angular\canchas-angular'
+if (-not (Test-Path "$base\package.json")) { Write-Host "No encuentro $base\package.json" -ForegroundColor Red; exit 1 }
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 function Escribir($ruta, $contenido) {
   $destino = Join-Path $base $ruta
@@ -10,7 +10,7 @@ function Escribir($ruta, $contenido) {
   Write-Host "  OK  $ruta" -ForegroundColor Green
 }
 
-Escribir 'components\admin-campeonatos\admin-campeonatos.css' @'
+Escribir 'src\app\components\admin-campeonatos\admin-campeonatos.css' @'
 .page { max-width: 1100px; margin: 32px auto; padding: 0 20px; color: #1f2937; }
 .page-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 12px; }
 .intro { color: #64748b; }
@@ -37,7 +37,7 @@ Escribir 'components\admin-campeonatos\admin-campeonatos.css' @'
 .warning-outline { color: #92400e; background: white; border: 1px solid #fcd34d; }
 '@
 
-Escribir 'components\admin-campeonatos\admin-campeonatos.html' @'
+Escribir 'src\app\components\admin-campeonatos\admin-campeonatos.html' @'
 <section class="page">
   <div class="page-header">
     <div>
@@ -91,7 +91,7 @@ Escribir 'components\admin-campeonatos\admin-campeonatos.html' @'
 </section>
 '@
 
-Escribir 'components\admin-campeonatos\admin-campeonatos.spec.ts' @'
+Escribir 'src\app\components\admin-campeonatos\admin-campeonatos.spec.ts' @'
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
@@ -143,7 +143,7 @@ describe('AdminCampeonatos', () => {
 });
 '@
 
-Escribir 'components\admin-campeonatos\admin-campeonatos.ts' @'
+Escribir 'src\app\components\admin-campeonatos\admin-campeonatos.ts' @'
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
@@ -228,7 +228,7 @@ export class AdminCampeonatos implements OnInit {
 }
 '@
 
-Escribir 'components\admin-canchas\admin-canchas.css' @'
+Escribir 'src\app\components\admin-canchas\admin-canchas.css' @'
 .page {
   max-width: 1100px;
   margin: 32px auto;
@@ -413,7 +413,7 @@ Escribir 'components\admin-canchas\admin-canchas.css' @'
 }
 '@
 
-Escribir 'components\admin-canchas\admin-canchas.html' @'
+Escribir 'src\app\components\admin-canchas\admin-canchas.html' @'
 <section class="page">
   <div class="page-header">
     <div>
@@ -482,7 +482,7 @@ Escribir 'components\admin-canchas\admin-canchas.html' @'
 </section>
 '@
 
-Escribir 'components\admin-canchas\admin-canchas.spec.ts' @'
+Escribir 'src\app\components\admin-canchas\admin-canchas.spec.ts' @'
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
@@ -576,7 +576,7 @@ describe('AdminCanchas', () => {
 });
 '@
 
-Escribir 'components\admin-canchas\admin-canchas.ts' @'
+Escribir 'src\app\components\admin-canchas\admin-canchas.ts' @'
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
@@ -683,7 +683,7 @@ export class AdminCanchas implements OnInit {
 }
 '@
 
-Escribir 'components\admin-reservas\admin-reservas.css' @'
+Escribir 'src\app\components\admin-reservas\admin-reservas.css' @'
 .page {
   max-width: 1200px;
   margin: 32px auto;
@@ -835,7 +835,7 @@ tr.cancelada td {
 }
 '@
 
-Escribir 'components\admin-reservas\admin-reservas.html' @'
+Escribir 'src\app\components\admin-reservas\admin-reservas.html' @'
 <section class="page">
   <div class="page-header">
     <div>
@@ -906,7 +906,7 @@ Escribir 'components\admin-reservas\admin-reservas.html' @'
 </section>
 '@
 
-Escribir 'components\admin-reservas\admin-reservas.spec.ts' @'
+Escribir 'src\app\components\admin-reservas\admin-reservas.spec.ts' @'
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
@@ -978,7 +978,7 @@ describe('AdminReservas', () => {
 });
 '@
 
-Escribir 'components\admin-reservas\admin-reservas.ts' @'
+Escribir 'src\app\components\admin-reservas\admin-reservas.ts' @'
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
@@ -1079,7 +1079,7 @@ export class AdminReservas implements OnInit {
 }
 '@
 
-Escribir 'models\cancha.ts' @'
+Escribir 'src\app\models\cancha.ts' @'
 /**
  * Valores válidos de estado. Deben coincidir con el enum EstadoCancha.java del backend.
  */
@@ -1088,13 +1088,35 @@ export type EstadoCancha = 'DISPONIBLE' | 'MANTENIMIENTO' | 'INACTIVA';
 /** Lista para llenar <select> en los formularios. */
 export const ESTADOS_CANCHA: readonly EstadoCancha[] = ['DISPONIBLE', 'MANTENIMIENTO', 'INACTIVA'];
 
-/** Lo que devuelve el backend (GET). Tiene la misma forma que Cancha.java. */
+/** Modalidades de juego (Modalidad.java). */
+export type Modalidad = 'FUTBOL_5' | 'FUTBOL_6' | 'FUTBOL_7' | 'FUTBOL_8' | 'FUTBOL_9' | 'FUTBOL_11';
+
+/** Para el <select> del formulario: etiqueta y jugadores por defecto (los dos equipos). */
+export const MODALIDADES: readonly { valor: Modalidad; etiqueta: string; jugadores: number }[] = [
+  { valor: 'FUTBOL_5', etiqueta: 'Fútbol 5', jugadores: 10 },
+  { valor: 'FUTBOL_6', etiqueta: 'Fútbol 6', jugadores: 12 },
+  { valor: 'FUTBOL_7', etiqueta: 'Fútbol 7', jugadores: 14 },
+  { valor: 'FUTBOL_8', etiqueta: 'Fútbol 8', jugadores: 16 },
+  { valor: 'FUTBOL_9', etiqueta: 'Fútbol 9', jugadores: 18 },
+  { valor: 'FUTBOL_11', etiqueta: 'Fútbol 11', jugadores: 22 }
+];
+
+/** "FUTBOL_7" → "Fútbol 7" */
+export function nombreModalidad(m: string | null | undefined): string {
+  return MODALIDADES.find((x) => x.valor === m)?.etiqueta ?? '';
+}
+
+/** Lo que devuelve el backend (GET). Tiene la misma forma que CanchaResponse.java. */
 export interface Cancha {
   id: number;
   nombre: string;
   tipoGrass: string;
   precioHora: number;
   estado: EstadoCancha;
+  /** Detalles opcionales (fase 3). */
+  imagenUrl?: string | null;
+  modalidad?: Modalidad | null;
+  capacidadJugadores?: number | null;
 }
 
 /** Lo que se envía al backend en POST y PUT (sin id: lo genera la base de datos). */
@@ -1106,9 +1128,28 @@ export interface CambioEstadoCancha {
   /** Reservas activas desde hoy en una cancha que ya no está DISPONIBLE (0 si vuelve a DISPONIBLE). */
   reservasFuturasAfectadas: number;
 }
+
+/** GET /api/canchas/disponibilidad?fecha= (DisponibilidadDiaResponse.java). Público. */
+export interface DisponibilidadDia {
+  idCancha: number;
+  nombre: string;
+  tipoGrass: string;
+  precioHora: number;
+  estado: EstadoCancha;
+  imagenUrl: string | null;
+  modalidad: Modalidad | null;
+  capacidadJugadores: number | null;
+  fecha: string;
+  horasTotales: number;
+  horasReservadas: number;
+  /** Bloques de 1 hora que aún se pueden reservar (si es hoy, sin contar los que ya pasaron). */
+  horasLibres: number;
+  /** "HH:mm" o "HH:mm:ss"; null si no queda ninguno. */
+  proximoLibre: string | null;
+}
 '@
 
-Escribir 'services\campeonato.service.spec.ts' @'
+Escribir 'src\app\services\campeonato.service.spec.ts' @'
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -1158,7 +1199,7 @@ describe('CampeonatoService', () => {
 });
 '@
 
-Escribir 'services\campeonato.service.ts' @'
+Escribir 'src\app\services\campeonato.service.ts' @'
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -1271,11 +1312,11 @@ export class CampeonatoService {
 }
 '@
 
-Escribir 'services\cancha.service.ts' @'
+Escribir 'src\app\services\cancha.service.ts' @'
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
-import { CambioEstadoCancha, Cancha, CanchaRequest, EstadoCancha } from '../models/cancha';
+import { CambioEstadoCancha, Cancha, CanchaRequest, DisponibilidadDia, EstadoCancha } from '../models/cancha';
 import { PageResponse } from '../models/page-response';
 import { API_URL } from '../api.config';
 
@@ -1298,6 +1339,11 @@ export class CanchaService {
   /** Atajo para el listado actual: devuelve solo el arreglo de canchas. */
   getCanchas(): Observable<Cancha[]> {
     return this.listar(0, 100).pipe(map((respuesta) => respuesta.contenido));
+  }
+
+  /** GET /api/canchas/disponibilidad?fecha=yyyy-MM-dd → resumen del día de todas las canchas. Público. */
+  disponibilidadDia(fecha: string): Observable<DisponibilidadDia[]> {
+    return this.http.get<DisponibilidadDia[]>(`${this.apiUrl}/disponibilidad`, { params: new HttpParams().set('fecha', fecha) });
   }
 
   /** GET /api/canchas/{id}. Público. */
@@ -1327,7 +1373,7 @@ export class CanchaService {
 }
 '@
 
-Escribir 'services\reserva.service.ts' @'
+Escribir 'src\app\services\reserva.service.ts' @'
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
