@@ -13,7 +13,9 @@ import { AdminCampeonatos } from './components/admin-campeonatos/admin-campeonat
 import { CampeonatoForm } from './components/campeonato-form/campeonato-form';
 import { AdminTorneo } from './components/admin-torneo/admin-torneo';
 import { AdminReportes } from './components/admin-reportes/admin-reportes';
+import { MisReservas } from './components/mis-reservas/mis-reservas';
 import { authGuard } from './guards/auth.guard';
+import { adminGuard } from './guards/admin.guard';
 
 export const routes: Routes = [
   { path: '', component: Home, title: 'Inicio | Gestión de Canchas' },
@@ -22,9 +24,10 @@ export const routes: Routes = [
   { path: 'campeonatos', component: CampeonatosList, title: 'Campeonatos' },
   { path: 'campeonatos/:id', component: CampeonatoDetalle, title: 'Campeonato' },
   { path: 'login', component: Login, title: 'Iniciar sesión' },
+  { path: 'mis-reservas', component: MisReservas, canActivate: [authGuard], title: 'Mis reservas' },
   {
     path: 'admin',
-    canActivate: [authGuard],
+    canActivate: [adminGuard],
     children: [
       { path: '', component: Admin, title: 'Administración' },
       { path: 'canchas', component: AdminCanchas, title: 'Administrar canchas' },

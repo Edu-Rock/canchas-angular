@@ -5,9 +5,11 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CanchaService } from '../../services/cancha.service';
 import { ReservaService } from '../../services/reserva.service';
+import { MisReservasService } from '../../services/mis-reservas.service';
 import { AuthService } from '../../services/auth.service';
 import { Cancha } from '../../models/cancha';
-import { Disponibilidad, Reserva, ReservaRequest, hhmm, hoyISO } from '../../models/reserva';
+import { Disponibilidad, Reserva, ReservaClienteRequest, ReservaRequest, hhmm, hoyISO } from '../../models/reserva';
+import { Observable } from 'rxjs';
 import { mensajeDeError } from '../../models/api-error';
 import { ToastService } from '../../services/toast.service';
 
@@ -21,7 +23,8 @@ interface Slot {
 /**
  * Página de reservas.
  * - Pública: elegir cancha y fecha → ver horarios libres/ocupados (GET /disponibilidad).
- * - Con sesión: seleccionar horario + datos del cliente → POST /api/reservas.
+ * - Administrador: seleccionar horario + datos del cliente → POST /api/reservas (CONFIRMADA).
+ * - Cliente con Google: seleccionar horario → POST /api/mis-reservas (PENDIENTE, a su nombre).
  *   Si otro usuario reservó ese horario antes, el backend responde 409 y se muestra el mensaje.
  */
 @Component({
@@ -35,6 +38,7 @@ export class Reservar implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly canchaService = inject(CanchaService);
   private readonly reservaService = inject(ReservaService);
+  private readonly misReservasService = inject(MisReservasService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly auth = inject(AuthService);
@@ -103,6 +107,8 @@ export class Reservar implements OnInit {
   private horaPendiente: string | null = null;
 
   ngOnInit(): void {
+    this.ponerNombreDelCliente();
+
     // Preselección desde las tarjetas de inicio: /reservar?cancha=1&fecha=2026-12-05&hora=20:00
     const params = this.route.snapshot.queryParamMap;
     const fechaUrl = params.get('fecha');
@@ -185,25 +191,47 @@ export class Reservar implements OnInit {
 
     const { idCancha, fecha } = this.busqueda.getRawValue();
     const datos = this.cliente.getRawValue();
-    const solicitud: ReservaRequest = {
-      idCancha: Number(idCancha),
-      clienteNombre: datos.clienteNombre.trim(),
-      clienteTelefono: datos.clienteTelefono.trim() || null,
-      fechaReserva: fecha,
-      horaInicio: inicio,
-      horaFin: fin,
-      estadoReserva: 'CONFIRMADA'
-    };
+    const telefono = datos.clienteTelefono.trim() || null;
+    const esCliente = this.auth.esCliente();
+
+    let peticion: Observable<Reserva>;
+    if (esCliente) {
+      // El nombre y el estado los pone el backend a partir de la cuenta de Google
+      const pedido: ReservaClienteRequest = {
+        idCancha: Number(idCancha),
+        clienteTelefono: telefono,
+        fechaReserva: fecha,
+        horaInicio: inicio,
+        horaFin: fin
+      };
+      peticion = this.misReservasService.crear(pedido);
+    } else {
+      const solicitud: ReservaRequest = {
+        idCancha: Number(idCancha),
+        clienteNombre: datos.clienteNombre.trim(),
+        clienteTelefono: telefono,
+        fechaReserva: fecha,
+        horaInicio: inicio,
+        horaFin: fin,
+        estadoReserva: 'CONFIRMADA'
+      };
+      peticion = this.reservaService.crear(solicitud);
+    }
 
     this.guardando.set(true);
     this.errorMessage.set('');
-    this.reservaService.crear(solicitud).subscribe({
+    peticion.subscribe({
       next: (reserva) => {
         this.guardando.set(false);
         this.reservaCreada.set(reserva);
-        this.toast.exito(`Reserva #${reserva.id} confirmada`,
-          `${reserva.canchaNombre}, ${reserva.fechaReserva} ${hhmm(reserva.horaInicio)}–${hhmm(reserva.horaFin)} · S/ ${reserva.totalPago}`);
+        const detalle = `${reserva.canchaNombre}, ${reserva.fechaReserva} ${hhmm(reserva.horaInicio)}–${hhmm(reserva.horaFin)} · S/ ${reserva.totalPago}`;
+        if (esCliente) {
+          this.toast.exito(`Reserva #${reserva.id} registrada`, `${detalle}. Pendiente de pago: la verás en "Mis reservas".`);
+        } else {
+          this.toast.exito(`Reserva #${reserva.id} confirmada`, detalle);
+        }
         this.cliente.reset({ clienteNombre: '', clienteTelefono: '', duracion: 1 });
+        this.ponerNombreDelCliente();
         this.consultar(); // refresca la grilla: el horario ya aparece ocupado
       },
       error: (err: HttpErrorResponse) => {
@@ -217,6 +245,14 @@ export class Reservar implements OnInit {
         }
       }
     });
+  }
+
+  /** El cliente con Google no escribe su nombre: se usa el de su cuenta (y el backend lo vuelve a poner). */
+  private ponerNombreDelCliente(): void {
+    const usuario = this.auth.usuario();
+    if (this.auth.esCliente() && usuario) {
+      this.cliente.controls.clienteNombre.setValue(usuario.nombre.slice(0, 100));
+    }
   }
 
   invalido(campo: 'clienteNombre' | 'clienteTelefono'): boolean {

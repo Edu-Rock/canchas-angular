@@ -50,4 +50,26 @@ describe('AuthService', () => {
     expect(service.autenticado()).toBe(false);
     expect(localStorage.getItem('canchas_token')).toBeNull();
   });
+
+  it('login con usuario y clave queda como ADMIN aunque el backend no envíe rol', () => {
+    service.login({ username: 'admin', password: 'clave' }).subscribe();
+    httpMock.expectOne('http://localhost:8080/api/auth/login')
+      .flush({ token: 't', tipo: 'Bearer', expiraEnSegundos: 60 });
+
+    expect(service.esAdmin()).toBe(true);
+    expect(service.usuario()?.nombre).toBe('Administrador');
+  });
+
+  it('loginConGoogle envía el ID token y guarda nombre, foto y rol CLIENTE', () => {
+    service.loginConGoogle('id-token-google').subscribe();
+    const req = httpMock.expectOne('http://localhost:8080/api/auth/google');
+    expect(req.request.body).toEqual({ idToken: 'id-token-google' });
+    req.flush({ token: 't', tipo: 'Bearer', expiraEnSegundos: 3600, rol: 'CLIENTE', nombre: 'Ana Pérez',
+      email: 'ana@gmail.com', foto: 'https://foto' });
+
+    expect(service.esCliente()).toBe(true);
+    expect(service.esAdmin()).toBe(false);
+    expect(service.usuario()).toEqual({ rol: 'CLIENTE', nombre: 'Ana Pérez', email: 'ana@gmail.com', foto: 'https://foto' });
+    expect(JSON.parse(localStorage.getItem('canchas_usuario') ?? '{}').rol).toBe('CLIENTE');
+  });
 });

@@ -1,0 +1,74 @@
+<section class="page">
+  <header class="page-header">
+    <div class="saludo">
+      @if (auth.usuario()?.foto; as foto) {
+        <img class="avatar" [src]="foto" alt="" referrerpolicy="no-referrer" />
+      }
+      <div>
+        <h1>Mis reservas</h1>
+        <p class="intro">{{ auth.usuario()?.nombre }} · {{ auth.usuario()?.email }}</p>
+      </div>
+    </div>
+    <a class="primary-button" routerLink="/reservar">+ Nueva reserva</a>
+  </header>
+
+  @if (cargando()) {
+    <p class="message">Cargando tus reservas...</p>
+  } @else if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  } @else if (reservas().length === 0) {
+    <div class="vacio">
+      <p>Aún no tienes reservas.</p>
+      <a class="primary-button" routerLink="/reservar">Reservar mi primera cancha</a>
+    </div>
+  } @else {
+    <h2>Próximas</h2>
+    @if (proximas().length === 0) {
+      <p class="message">No tienes reservas próximas.</p>
+    } @else {
+      @if (totalPorPagar() > 0) {
+        <p class="aviso">
+          Tienes <strong>S/ {{ totalPorPagar() }}</strong> pendientes de pago. Paga en el recinto antes de jugar.
+        </p>
+      }
+      <div class="tarjetas">
+        @for (r of proximas(); track r.id) {
+          <article class="tarjeta">
+            <div class="tarjeta-top">
+              <strong>{{ r.canchaNombre }}</strong>
+              <span class="chip" [class]="r.estadoReserva.toLowerCase()">{{ etiqueta(r) }}</span>
+            </div>
+            <p class="cuando">{{ r.fechaReserva }} · {{ hhmm(r.horaInicio) }}–{{ hhmm(r.horaFin) }}</p>
+            <p class="monto">S/ {{ r.totalPago }} <small>· Reserva #{{ r.id }}</small></p>
+            <button type="button" class="danger" [disabled]="cancelando() === r.id" (click)="cancelar(r)">
+              {{ cancelando() === r.id ? 'Cancelando...' : 'Cancelar' }}
+            </button>
+          </article>
+        }
+      </div>
+    }
+
+    @if (historial().length > 0) {
+      <h2>Historial</h2>
+      <div class="tabla-wrap">
+        <table class="tabla">
+          <thead>
+            <tr><th>#</th><th>Cancha</th><th>Fecha</th><th>Horario</th><th>Total</th><th>Estado</th></tr>
+          </thead>
+          <tbody>
+            @for (r of historial(); track r.id) {
+              <tr [class.cancelada]="r.estadoReserva === 'CANCELADA'">
+                <td>{{ r.id }}</td>
+                <td>{{ r.canchaNombre }}</td>
+                <td>{{ r.fechaReserva }}</td>
+                <td>{{ hhmm(r.horaInicio) }}–{{ hhmm(r.horaFin) }}</td>
+                <td>S/ {{ r.totalPago }}</td>
+                <td>{{ etiqueta(r) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</section>

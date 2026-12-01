@@ -69,4 +69,13 @@ describe('authInterceptor', () => {
     httpMock.expectOne(`${API}/canchas`).error(new ProgressEvent('error'), { status: 0 });
     expect(TestBed.inject(ToastService).toasts()[0].titulo).toBe('Sin conexión con el servidor');
   });
+
+  it('ante un 403 avisa que la cuenta no tiene permiso (sin cerrar la sesión)', () => {
+    iniciarSesion();
+    http.get(`${API}/reportes/resumen`).subscribe({ error: () => undefined });
+    httpMock.expectOne(`${API}/reportes/resumen`).flush(null, { status: 403, statusText: 'Forbidden' });
+
+    expect(auth.autenticado()).toBe(true);
+    expect(TestBed.inject(ToastService).toasts()[0].titulo).toBe('No tienes permiso para esta acción');
+  });
 });

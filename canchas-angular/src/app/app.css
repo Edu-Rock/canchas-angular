@@ -35,3 +35,52 @@
 .logout:hover {
   background: #1d4ed8;
 }
+
+.topbar nav {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.usuario {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  color: white;
+  background: #1d4ed8;
+  border-radius: 999px;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.iniciales {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #1e3a8a;
+  background: #dbeafe;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.nombre {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.rol {
+  padding: 1px 6px;
+  color: #1e3a8a;
+  background: #fde68a;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+}

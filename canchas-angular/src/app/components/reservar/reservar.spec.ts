@@ -25,7 +25,7 @@ describe('Reservar', () => {
     ]
   };
 
-  async function iniciar(conSesion: boolean) {
+  async function iniciar(conSesion: boolean, comoCliente = false) {
     localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [Reservar],
@@ -33,7 +33,12 @@ describe('Reservar', () => {
     }).compileComponents();
     httpMock = TestBed.inject(HttpTestingController);
 
-    if (conSesion) {
+    if (conSesion && comoCliente) {
+      TestBed.inject(AuthService).loginConGoogle('id-token').subscribe();
+      httpMock.expectOne(`${API}/auth/google`).flush({
+        token: 't', tipo: 'Bearer', expiraEnSegundos: 3600, rol: 'CLIENTE', nombre: 'Ana Pérez', email: 'ana@gmail.com', foto: null
+      });
+    } else if (conSesion) {
       TestBed.inject(AuthService).login({ username: 'admin', password: 'x' }).subscribe();
       httpMock.expectOne(`${API}/auth/login`).flush({ token: 't', tipo: 'Bearer', expiraEnSegundos: 3600 });
     }
@@ -78,7 +83,7 @@ describe('Reservar', () => {
     await iniciar(false);
     component.seleccionar(component.slots()[0]);
     await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('inicia sesión como administrador');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('inicia sesión con tu cuenta de Google');
   });
 
   it('con sesión hace POST con los datos correctos', async () => {
@@ -100,6 +105,26 @@ describe('Reservar', () => {
     expect(component.reservaCreada()?.id).toBe(7);
     expect(TestBed.inject(ToastService).toasts()[0]).toEqual(
       expect.objectContaining({ tipo: 'exito', titulo: 'Reserva #7 confirmada' }));
+  });
+
+  it('un cliente con Google reserva en /api/mis-reservas sin escribir su nombre', async () => {
+    await iniciar(true, true);
+    expect(component.cliente.controls.clienteNombre.value).toBe('Ana Pérez');
+    component.seleccionar(component.slots()[2]);
+    component.cliente.controls.clienteTelefono.setValue('987654321');
+
+    component.reservar();
+    const req = httpMock.expectOne(`${API}/mis-reservas`);
+    expect(req.request.body).toEqual({
+      idCancha: 1, clienteTelefono: '987654321', fechaReserva: '2099-01-01', horaInicio: '10:00', horaFin: '11:00'
+    });
+    req.flush({ id: 9, idCancha: 1, canchaNombre: 'Cancha Norte', clienteNombre: 'Ana Pérez', clienteTelefono: '987654321',
+      fechaReserva: '2099-01-01', horaInicio: '10:00:00', horaFin: '11:00:00', totalPago: 80, estadoReserva: 'PENDIENTE' },
+      { status: 201, statusText: 'Created' });
+    httpMock.expectOne((r) => r.url === `${API}/reservas/disponibilidad`).flush(disponibilidad);
+
+    expect(TestBed.inject(ToastService).toasts()[0].titulo).toBe('Reserva #9 registrada');
+    expect(component.cliente.controls.clienteNombre.value).toBe('Ana Pérez');
   });
 
   it('si el backend responde 409 (doble reserva) muestra el mensaje y recarga la grilla', async () => {

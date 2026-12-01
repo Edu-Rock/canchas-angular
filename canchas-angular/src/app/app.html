@@ -6,7 +6,23 @@
     <a routerLink="/reservar">Reservar</a>
     <a routerLink="/campeonatos">Campeonatos</a>
     @if (auth.autenticado()) {
-      <a routerLink="/admin">Administración</a>
+      @if (auth.esAdmin()) {
+        <a routerLink="/admin">Administración</a>
+      }
+      @if (auth.usuario()?.email) {
+        <a routerLink="/mis-reservas">Mis reservas</a>
+      }
+      <span class="usuario" [title]="auth.usuario()?.email ?? 'Administrador'">
+        @if (auth.usuario()?.foto; as foto) {
+          <img class="avatar" [src]="foto" alt="" referrerpolicy="no-referrer" />
+        } @else {
+          <span class="avatar iniciales">{{ iniciales(auth.usuario()?.nombre) }}</span>
+        }
+        <span class="nombre">{{ auth.usuario()?.nombre }}</span>
+        @if (auth.esAdmin()) {
+          <span class="rol">ADMIN</span>
+        }
+      </span>
       <button type="button" class="logout" (click)="cerrarSesion()">Cerrar sesión</button>
     } @else {
       <a routerLink="/login">Iniciar sesión</a>

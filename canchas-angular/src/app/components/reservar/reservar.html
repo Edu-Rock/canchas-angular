@@ -23,6 +23,9 @@
     <p class="success">
       ✔ Reserva #{{ r.id }} registrada: {{ r.canchaNombre }}, {{ r.fechaReserva }},
       {{ hhmm(r.horaInicio) }}–{{ hhmm(r.horaFin) }}, a nombre de {{ r.clienteNombre }}. Total: S/ {{ r.totalPago }}
+      @if (auth.esCliente()) {
+        · <a routerLink="/mis-reservas">Ver mis reservas</a>
+      }
     </p>
   }
   @if (errorMessage()) {
@@ -78,11 +81,15 @@
             }
           </select>
 
-          <label for="clienteNombre">Nombre del cliente</label>
-          <input id="clienteNombre" type="text" formControlName="clienteNombre" maxlength="100"
-                 [class.input-error]="invalido('clienteNombre')" />
-          @if (invalido('clienteNombre')) {
-            <small class="field-error">El nombre del cliente es obligatorio (máx. 100 caracteres).</small>
+          @if (auth.esCliente()) {
+            <p class="a-nombre">A nombre de <strong>{{ auth.usuario()?.nombre }}</strong> ({{ auth.usuario()?.email }})</p>
+          } @else {
+            <label for="clienteNombre">Nombre del cliente</label>
+            <input id="clienteNombre" type="text" formControlName="clienteNombre" maxlength="100"
+                   [class.input-error]="invalido('clienteNombre')" />
+            @if (invalido('clienteNombre')) {
+              <small class="field-error">El nombre del cliente es obligatorio (máx. 100 caracteres).</small>
+            }
           }
 
           <label for="clienteTelefono">Teléfono (opcional)</label>
@@ -92,14 +99,18 @@
             <small class="field-error">Solo números, espacios y "+" (máx. 20).</small>
           }
 
+          @if (auth.esCliente()) {
+            <p class="nota-pago">La reserva queda <strong>pendiente de pago</strong>: pagas en el recinto antes de jugar.</p>
+          }
+
           <button type="submit" [disabled]="guardando() || !finSeleccionado()">
-            {{ guardando() ? 'Reservando...' : 'Confirmar reserva' }}
+            {{ guardando() ? 'Reservando...' : (auth.esCliente() ? 'Reservar' : 'Confirmar reserva') }}
           </button>
         </form>
       } @else {
         <p class="aviso">
-          Horario {{ inicio }} seleccionado. Para registrar la reserva,
-          <a routerLink="/login" [queryParams]="{ returnUrl: '/reservar' }">inicia sesión como administrador</a>.
+          Horario {{ inicio }} seleccionado. Para reservarlo,
+          <a routerLink="/login" [queryParams]="{ returnUrl: '/reservar' }">inicia sesión con tu cuenta de Google</a>.
         </p>
       }
     }

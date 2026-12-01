@@ -1,6 +1,18 @@
 <section class="login">
   <h1>Iniciar sesión</h1>
-  <p class="intro">Acceso para administradores del recinto.</p>
+
+  <div class="google">
+    <p class="intro">Entra con tu cuenta de Gmail para reservar canchas y ver tus reservas.</p>
+    <app-boton-google (credencial)="conGoogle($event)" />
+    @if (entrandoConGoogle()) {
+      <p class="estado">Verificando tu cuenta de Google...</p>
+    }
+    @if (errorGoogle()) {
+      <p class="error error-google">{{ errorGoogle() }}</p>
+    }
+  </div>
+
+  <div class="separador"><span>Administrador del recinto</span></div>
 
   <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
     <label for="username">Usuario</label>

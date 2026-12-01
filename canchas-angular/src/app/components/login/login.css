@@ -15,7 +15,44 @@
 
 .intro {
   color: #64748b;
-  margin-bottom: 20px;
+  margin: 0 0 16px;
+  text-align: center;
+}
+
+.google {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.estado {
+  margin: 0;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.error-google {
+  text-align: center;
+}
+
+.separador {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 24px 0 4px;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.separador::before,
+.separador::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid #e2e8f0;
 }
 
 form {

@@ -193,3 +193,18 @@ select {
   background: #fef9c3;
   border-radius: 8px;
 }
+
+.a-nombre {
+  margin: 12px 0 4px;
+  color: #334155;
+}
+
+.nota-pago {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  color: #92400e;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 8px;
+  font-size: 14px;
+}

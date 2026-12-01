@@ -29,6 +29,18 @@ export interface ReservaRequest {
   estadoReserva?: EstadoReserva;
 }
 
+/**
+ * Reserva en línea del cliente que entró con Google (ReservaClienteRequest.java → POST /api/mis-reservas).
+ * Sin nombre ni estado: el nombre sale de su cuenta y la reserva empieza PENDIENTE.
+ */
+export interface ReservaClienteRequest {
+  idCancha: number;
+  clienteTelefono: string | null;
+  fechaReserva: string;
+  horaInicio: string;
+  horaFin: string;
+}
+
 /** Intervalo [horaInicio, horaFin) de 1 hora o más. */
 export interface Bloque {
   horaInicio: string;

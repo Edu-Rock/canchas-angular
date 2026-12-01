@@ -1,0 +1,194 @@
+.page {
+  max-width: 1000px;
+  margin: 32px auto;
+  padding: 0 20px;
+  color: #1f2937;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.saludo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.saludo h1 {
+  margin: 0;
+}
+
+.avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid #dbe3ee;
+}
+
+.intro {
+  margin: 4px 0 0;
+  color: #64748b;
+}
+
+h2 {
+  margin: 28px 0 12px;
+  font-size: 19px;
+}
+
+.primary-button {
+  padding: 10px 16px;
+  color: white;
+  background: #16a34a;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px;
+  background: #fff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  color: #475569;
+}
+
+.aviso {
+  padding: 10px 14px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 8px;
+  color: #92400e;
+}
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #dbe3ee;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px #0f172a0d;
+}
+
+.tarjeta-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.cuando,
+.monto {
+  margin: 0;
+}
+
+.cuando {
+  color: #334155;
+}
+
+.monto {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.monto small {
+  font-size: 13px;
+  font-weight: 400;
+  color: #64748b;
+}
+
+.chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.chip.pendiente {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.chip.confirmada {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.chip.cancelada {
+  color: #475569;
+  background: #e2e8f0;
+}
+
+.danger {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 6px 12px;
+  color: #b91c1c;
+  background: #fee2e2;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.danger:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.tabla-wrap {
+  overflow-x: auto;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid #dbe3ee;
+}
+
+.tabla th,
+.tabla td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.tabla th {
+  background: #f1f5f9;
+  font-size: 13px;
+  text-transform: uppercase;
+  color: #475569;
+}
+
+tr.cancelada td {
+  color: #94a3b8;
+}
+
+.message {
+  color: #64748b;
+}
+
+.error {
+  color: #b91c1c;
+  font-weight: 600;
+}
