@@ -3,6 +3,16 @@ export type EstadoCampeonato = 'INSCRIPCIONES' | 'EN_CURSO' | 'FINALIZADO' | 'CA
 
 export const ESTADOS_CAMPEONATO: readonly EstadoCampeonato[] = ['INSCRIPCIONES', 'EN_CURSO', 'FINALIZADO', 'CANCELADO'];
 
+/** Inscripción en línea (ModoInscripcion.java): la elige el administrador en cada campeonato. */
+export type ModoInscripcion = 'APROBACION' | 'DIRECTA';
+
+export const MODOS_INSCRIPCION: { valor: ModoInscripcion; nombre: string; ayuda: string }[] = [
+  { valor: 'APROBACION', nombre: 'Con aprobación del administrador',
+    ayuda: 'El cliente envía la solicitud y tú la apruebas o rechazas en "Gestionar torneo".' },
+  { valor: 'DIRECTA', nombre: 'Directa',
+    ayuda: 'El equipo queda inscrito al instante si hay cupo y el nombre no se repite.' }
+];
+
 /** Fases del torneo, en orden (Fase.java). */
 export type Fase = 'GRUPOS' | 'CUARTOS' | 'SEMIFINAL' | 'FINAL';
 
@@ -28,6 +38,8 @@ export interface Campeonato {
   premio: number | null;
   estado: EstadoCampeonato;
   campeon: string | null;
+  /** Agregado con la inscripción en línea. */
+  modoInscripcion?: ModoInscripcion;
 }
 
 /** CampeonatoRequest.java */
@@ -37,6 +49,7 @@ export interface CampeonatoRequest {
   fechaFin: string | null;
   premio: number | null;
   estado?: EstadoCampeonato;
+  modoInscripcion?: ModoInscripcion;
 }
 
 /** JugadorResponse.java */

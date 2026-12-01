@@ -10,6 +10,7 @@ import { TablaPosiciones } from '../torneo/tabla-posiciones/tabla-posiciones';
 import { ListaPartidos } from '../torneo/lista-partidos/lista-partidos';
 import { Llaves } from '../torneo/llaves/llaves';
 import { TablaGoleadores } from '../torneo/tabla-goleadores/tabla-goleadores';
+import { InscripcionCampeonato } from '../inscripcion-campeonato/inscripcion-campeonato';
 
 type Pestana = 'posiciones' | 'partidos' | 'llaves' | 'goleadores' | 'equipos';
 
@@ -17,7 +18,7 @@ type Pestana = 'posiciones' | 'partidos' | 'llaves' | 'goleadores' | 'equipos';
 @Component({
   selector: 'app-campeonato-detalle',
   standalone: true,
-  imports: [RouterLink, TablaPosiciones, ListaPartidos, Llaves, TablaGoleadores],
+  imports: [RouterLink, TablaPosiciones, ListaPartidos, Llaves, TablaGoleadores, InscripcionCampeonato],
   templateUrl: './campeonato-detalle.html',
   styleUrl: './campeonato-detalle.css'
 })
@@ -44,6 +45,13 @@ export class CampeonatoDetalle implements OnInit {
   ];
 
   readonly jugados = computed(() => this.partidos().filter((p) => p.estado === 'JUGADO').length);
+
+  /** Un equipo se inscribió en línea (modo directo): se actualiza la lista de equipos. */
+  recargarEquipos(): void {
+    const c = this.campeonato();
+    if (!c) return;
+    this.campeonatoService.equipos(c.id).subscribe({ next: (lista) => this.equipos.set(lista) });
+  }
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));

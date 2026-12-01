@@ -20,6 +20,7 @@ import { TablaPosiciones } from '../torneo/tabla-posiciones/tabla-posiciones';
 import { ListaPartidos } from '../torneo/lista-partidos/lista-partidos';
 import { Llaves } from '../torneo/llaves/llaves';
 import { ResultadoForm } from '../torneo/resultado-form/resultado-form';
+import { SolicitudesInscripcion } from '../solicitudes-inscripcion/solicitudes-inscripcion';
 
 const SIGUIENTE: Record<Fase, Fase | null> = { GRUPOS: null, CUARTOS: 'SEMIFINAL', SEMIFINAL: 'FINAL', FINAL: null };
 
@@ -30,7 +31,7 @@ const SIGUIENTE: Record<Fase, Fase | null> = { GRUPOS: null, CUARTOS: 'SEMIFINAL
 @Component({
   selector: 'app-admin-torneo',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, TablaPosiciones, ListaPartidos, Llaves, ResultadoForm],
+  imports: [ReactiveFormsModule, RouterLink, TablaPosiciones, ListaPartidos, Llaves, ResultadoForm, SolicitudesInscripcion],
   templateUrl: './admin-torneo.html',
   styleUrl: './admin-torneo.css'
 })

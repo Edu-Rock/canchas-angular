@@ -25,7 +25,11 @@ describe('MisReservas', () => {
     fixture.detectChanges();
   });
 
-  afterEach(() => httpMock.verify());
+  afterEach(() => {
+    // Sección "Mis inscripciones" (componente hijo): se responde vacía
+    httpMock.match((r) => r.url.endsWith('/mis-inscripciones')).forEach((r) => r.flush([]));
+    httpMock.verify();
+  });
 
   it('separa próximas e historial y suma lo pendiente de pago', async () => {
     httpMock.expectOne(URL).flush([

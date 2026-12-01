@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CampeonatoService } from '../../services/campeonato.service';
-import { CampeonatoRequest, ESTADOS_CAMPEONATO, EstadoCampeonato } from '../../models/campeonato';
+import { CampeonatoRequest, ESTADOS_CAMPEONATO, EstadoCampeonato, MODOS_INSCRIPCION, ModoInscripcion } from '../../models/campeonato';
 import { ApiError, mensajeDeError } from '../../models/api-error';
 import { ToastService } from '../../services/toast.service';
 
@@ -35,13 +35,15 @@ export class CampeonatoForm implements OnInit {
   private readonly toast = inject(ToastService);
 
   readonly estados = ESTADOS_CAMPEONATO;
+  readonly modos = MODOS_INSCRIPCION;
 
   readonly form = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.maxLength(150)]],
     fechaInicio: ['', [Validators.required]],
     fechaFin: [''],
     premio: [null as number | null, [Validators.min(0)]],
-    estado: ['INSCRIPCIONES' as EstadoCampeonato]
+    estado: ['INSCRIPCIONES' as EstadoCampeonato],
+    modoInscripcion: ['APROBACION' as ModoInscripcion]
   }, { validators: fechasValidas });
 
   readonly idEditando = signal<number | null>(null);
@@ -65,7 +67,8 @@ export class CampeonatoForm implements OnInit {
           fechaInicio: c.fechaInicio,
           fechaFin: c.fechaFin ?? '',
           premio: c.premio,
-          estado: c.estado
+          estado: c.estado,
+          modoInscripcion: c.modoInscripcion ?? 'APROBACION'
         });
         this.cargando.set(false);
       },
@@ -88,6 +91,7 @@ export class CampeonatoForm implements OnInit {
       fechaInicio: v.fechaInicio,
       fechaFin: v.fechaFin || null,
       premio: v.premio === null || String(v.premio) === '' ? null : Number(v.premio),
+      modoInscripcion: v.modoInscripcion,
       ...(id !== null ? { estado: v.estado } : {})
     };
 

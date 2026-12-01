@@ -17,10 +17,14 @@
           @if (c.premio) { · Premio S/ {{ c.premio }} }
         </p>
       </div>
-      @if (auth.autenticado()) {
+      @if (auth.esAdmin()) {
         <a class="admin" [routerLink]="['/admin/campeonatos', c.id, 'gestion']">Gestionar torneo →</a>
       }
     </header>
+
+    @if (c.estado === 'INSCRIPCIONES') {
+      <app-inscripcion-campeonato [campeonato]="c" [equiposInscritos]="equipos().length" (equipoInscrito)="recargarEquipos()" />
+    }
 
     @if (c.campeon) {
       <div class="campeon">🏆 Campeón: <strong>{{ c.campeon }}</strong></div>

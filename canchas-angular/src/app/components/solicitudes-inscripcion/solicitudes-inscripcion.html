@@ -1,0 +1,42 @@
+@if (solicitudes().length > 0) {
+  <div class="solicitudes">
+    <h3>📝 Solicitudes en línea <span class="contador">{{ pendientes().length }} pendiente(s)</span></h3>
+
+    @for (s of pendientes(); track s.id) {
+      <div class="solicitud">
+        <div class="datos">
+          <strong>{{ s.nombreEquipo }}</strong>
+          <small>{{ s.delegado }} · {{ s.correo }}{{ s.telefono ? ' · ' + s.telefono : '' }}</small>
+          <small class="jugadores">
+            {{ s.jugadores.length }} jugador(es){{ s.jugadores.length ? ': ' : '' }}
+            @for (j of s.jugadores; track $index; let ultimo = $last) {
+              {{ j.numeroCamiseta !== null ? j.numeroCamiseta + '. ' : '' }}{{ j.nombre }}{{ ultimo ? '' : ', ' }}
+            }
+          </small>
+        </div>
+        <div class="acciones">
+          <button type="button" class="aprobar" [disabled]="procesandoId() === s.id" (click)="aprobar(s)">Aprobar</button>
+          <button type="button" class="rechazar" [disabled]="procesandoId() === s.id" (click)="rechazar(s)">Rechazar</button>
+        </div>
+      </div>
+    } @empty {
+      <p class="vacio">No hay solicitudes pendientes.</p>
+    }
+
+    @if (historial().length > 0) {
+      <button type="button" class="link" (click)="verHistorial.set(!verHistorial())">
+        {{ verHistorial() ? 'Ocultar' : 'Ver' }} historial ({{ historial().length }})
+      </button>
+      @if (verHistorial()) {
+        <ul class="historial">
+          @for (s of historial(); track s.id) {
+            <li>
+              <strong>{{ s.nombreEquipo }}</strong> · {{ nombreEstado[s.estado] }} · {{ s.correo }}
+              @if (s.motivoRechazo) { <small>({{ s.motivoRechazo }})</small> }
+            </li>
+          }
+        </ul>
+      }
+    }
+  </div>
+}

@@ -30,6 +30,14 @@
       <input id="premio" type="number" formControlName="premio" min="0" step="50" [class.input-error]="invalido('premio')" />
       @if (invalido('premio')) { <small class="field-error">{{ mensaje('premio') }}</small> }
 
+      <label for="modoInscripcion">Inscripción en línea de equipos</label>
+      <select id="modoInscripcion" formControlName="modoInscripcion">
+        @for (m of modos; track m.valor) { <option [value]="m.valor">{{ m.nombre }}</option> }
+      </select>
+      @for (m of modos; track m.valor) {
+        @if (form.controls.modoInscripcion.value === m.valor) { <small class="ayuda">{{ m.ayuda }}</small> }
+      }
+
       @if (idEditando() !== null) {
         <label for="estado">Estado</label>
         <select id="estado" formControlName="estado">

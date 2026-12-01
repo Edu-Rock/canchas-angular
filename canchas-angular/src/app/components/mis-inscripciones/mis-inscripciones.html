@@ -1,0 +1,18 @@
+@if (inscripciones().length > 0) {
+  <h2>Mis inscripciones a campeonatos</h2>
+  <ul class="inscripciones">
+    @for (s of inscripciones(); track s.id) {
+      <li [class]="'estado-' + s.estado.toLowerCase()">
+        <div>
+          <strong>{{ s.nombreEquipo }}</strong> en
+          <a [routerLink]="['/campeonatos', s.idCampeonato]">{{ s.campeonatoNombre }}</a>
+          @if (s.motivoRechazo) { <small>Motivo: {{ s.motivoRechazo }}</small> }
+        </div>
+        <span class="chip">{{ nombreEstado[s.estado] }}</span>
+        @if (s.estado === 'PENDIENTE') {
+          <button type="button" class="retirar" (click)="retirar(s)">Retirar</button>
+        }
+      </li>
+    }
+  </ul>
+}

@@ -30,6 +30,7 @@
     @if (enInscripciones()) {
       <div class="bloque">
         <h2>Equipos inscritos ({{ equipos().length }}/{{ maxEquipos }})</h2>
+        <app-solicitudes-inscripcion [idCampeonato]="c.id" (aprobada)="cargar()" />
         <p class="ayuda">
           Para generar el fixture se necesitan 8, 10, 12, 14 o 16 equipos.
           @if (cantidadValida()) { <b class="ok">✔ Con {{ equipos().length }} equipos ya puedes generar el fixture.</b> }

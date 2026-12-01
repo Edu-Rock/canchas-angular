@@ -1,0 +1,183 @@
+.inscripcion {
+  margin: 16px 0;
+  padding: 16px 18px;
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: 12px;
+  color: #1f2937;
+}
+
+.titulo {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.titulo h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.titulo p {
+  margin: 2px 0 0;
+  color: #166534;
+  font-size: 14px;
+}
+
+.icono {
+  font-size: 26px;
+}
+
+.aviso {
+  margin: 12px 0 0;
+}
+
+.aviso a {
+  color: #15803d;
+  font-weight: 700;
+}
+
+.estado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: white;
+  border: 1px solid #e2e8f0;
+}
+
+.estado small {
+  width: 100%;
+  color: #b91c1c;
+}
+
+.estado-aprobada {
+  border-color: #22c55e;
+  color: #166534;
+}
+
+.estado-pendiente {
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
+.estado-rechazada,
+.estado-retirada {
+  color: #64748b;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin: 6px 0 4px;
+}
+
+label small {
+  font-weight: 400;
+  color: #64748b;
+}
+
+input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.input-error {
+  border-color: #dc2626;
+}
+
+.field-error {
+  color: #b91c1c;
+}
+
+.delegado {
+  margin: 4px 0;
+  font-size: 14px;
+  color: #475569;
+}
+
+.jugadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 6px 12px;
+}
+
+.jugador {
+  display: flex;
+  gap: 6px;
+}
+
+.numero {
+  width: 64px;
+  flex-shrink: 0;
+}
+
+.quitar {
+  padding: 0 8px;
+  color: #94a3b8;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.botones {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+button {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.principal {
+  margin-top: 12px;
+  padding: 10px 16px;
+  color: white;
+  background: #16a34a;
+  border: none;
+  border-radius: 8px;
+}
+
+.principal:disabled {
+  background: #86efac;
+}
+
+.secundario {
+  margin-top: 12px;
+  padding: 10px 16px;
+  color: #1e3a8a;
+  background: #e0e7ff;
+  border: none;
+  border-radius: 8px;
+}
+
+.link {
+  align-self: flex-start;
+  padding: 0;
+  color: #15803d;
+  background: none;
+  border: none;
+  text-decoration: underline;
+}

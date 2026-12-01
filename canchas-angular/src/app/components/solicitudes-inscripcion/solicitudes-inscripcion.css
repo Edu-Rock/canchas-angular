@@ -1,0 +1,87 @@
+.solicitudes {
+  margin: 12px 0 16px;
+  padding: 14px 16px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 10px;
+}
+
+h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.contador {
+  margin-left: 6px;
+  padding: 2px 8px;
+  color: #92400e;
+  background: #fef3c7;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.solicitud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #fde68a;
+}
+
+.datos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.datos small {
+  color: #64748b;
+}
+
+.acciones {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+button {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.aprobar {
+  color: white;
+  background: #16a34a;
+  border: none;
+}
+
+.rechazar {
+  color: #b91c1c;
+  background: white;
+  border: 1px solid #fca5a5;
+}
+
+.link {
+  margin-top: 6px;
+  padding: 0;
+  color: #92400e;
+  background: none;
+  border: none;
+  text-decoration: underline;
+}
+
+.historial {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: #475569;
+  font-size: 14px;
+}
+
+.vacio {
+  margin: 0;
+  color: #64748b;
+}

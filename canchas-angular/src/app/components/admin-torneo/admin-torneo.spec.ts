@@ -38,7 +38,11 @@ describe('AdminTorneo', () => {
     fixture.detectChanges();
   });
 
-  afterEach(() => httpMock.verify());
+  afterEach(() => {
+    // Panel de solicitudes en línea (componente hijo): se responde vacío
+    httpMock.match((r) => r.url.endsWith('/solicitudes-inscripcion')).forEach((r) => r.flush([]));
+    httpMock.verify();
+  });
 
   it('con 7 equipos no habilita el fixture; con 8 sí', () => {
     responder({}, equipos(7));

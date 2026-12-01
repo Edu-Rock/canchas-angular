@@ -7,6 +7,7 @@ import { ToastService } from '../../services/toast.service';
 import { Reserva, hhmm, hoyISO } from '../../models/reserva';
 import { mensajeDeError } from '../../models/api-error';
 import { PagoYape } from '../pago-yape/pago-yape';
+import { MisInscripciones } from '../mis-inscripciones/mis-inscripciones';
 
 /**
  * "Mis reservas" del cliente que entró con Google.
@@ -15,7 +16,7 @@ import { PagoYape } from '../pago-yape/pago-yape';
 @Component({
   selector: 'app-mis-reservas',
   standalone: true,
-  imports: [RouterLink, PagoYape],
+  imports: [RouterLink, PagoYape, MisInscripciones],
   templateUrl: './mis-reservas.html',
   styleUrl: './mis-reservas.css'
 })

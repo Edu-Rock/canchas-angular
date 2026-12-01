@@ -1,0 +1,79 @@
+<section class="inscripcion">
+  <div class="titulo">
+    <span class="icono">📝</span>
+    <div>
+      <h2>Inscripciones abiertas</h2>
+      <p>
+        {{ equiposInscritos() }}/{{ maxEquipos }} equipos ·
+        {{ directa() ? 'Inscripción directa: tu equipo entra al instante.' : 'Tu solicitud la aprueba el administrador del recinto.' }}
+      </p>
+    </div>
+  </div>
+
+  @if (!auth.autenticado()) {
+    <p class="aviso">
+      ¿Quieres participar?
+      <a routerLink="/login" [queryParams]="{ returnUrl: '/campeonatos/' + campeonato().id }">Inicia sesión con tu cuenta de Google</a>
+      para inscribir a tu equipo.
+    </p>
+  } @else if (!conGoogle()) {
+    <p class="aviso">Como administrador, inscribe equipos desde <a [routerLink]="['/admin/campeonatos', campeonato().id, 'gestion']">Gestionar torneo</a>.</p>
+  } @else {
+    @if (miSolicitud(); as s) {
+      <div class="estado" [class]="'estado-' + s.estado.toLowerCase()">
+        <strong>{{ s.nombreEquipo }}</strong> · {{ nombreEstado[s.estado] }}
+        @if (s.estado === 'PENDIENTE') {
+          <button type="button" class="link" (click)="retirar(s)">Retirar solicitud</button>
+        }
+        @if (s.estado === 'RECHAZADA' && s.motivoRechazo) {
+          <small>Motivo: {{ s.motivoRechazo }}</small>
+        }
+      </div>
+    }
+
+    @if (!activa()) {
+      @if (sinCupo()) {
+        <p class="aviso">Ya no hay cupos: el campeonato tiene {{ maxEquipos }} equipos.</p>
+      } @else if (!mostrarForm()) {
+        <button type="button" class="principal" (click)="mostrarForm.set(true)">Inscribir mi equipo</button>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+          <div class="fila">
+            <div>
+              <label for="nombreEquipo">Nombre del equipo</label>
+              <input id="nombreEquipo" type="text" maxlength="100" formControlName="nombreEquipo"
+                     [class.input-error]="invalido('nombreEquipo')" />
+              @if (invalido('nombreEquipo')) { <small class="field-error">El nombre del equipo es obligatorio.</small> }
+            </div>
+            <div>
+              <label for="telefono">Teléfono del delegado</label>
+              <input id="telefono" type="tel" maxlength="20" formControlName="telefono" placeholder="987654321"
+                     [class.input-error]="invalido('telefono')" />
+              @if (invalido('telefono')) { <small class="field-error">Ingresa un teléfono (solo números).</small> }
+            </div>
+          </div>
+          <p class="delegado">Delegado: <strong>{{ auth.usuario()?.nombre }}</strong> ({{ auth.usuario()?.email }})</p>
+
+          <label>Jugadores <small>(puedes completarlos luego en el recinto)</small></label>
+          <div formArrayName="jugadores" class="jugadores">
+            @for (j of jugadores.controls; track $index; let i = $index) {
+              <div class="jugador" [formGroupName]="i">
+                <input type="number" min="0" max="99" formControlName="numeroCamiseta" placeholder="N°" class="numero" />
+                <input type="text" maxlength="100" formControlName="nombre" [placeholder]="'Jugador ' + (i + 1)" />
+                <button type="button" class="quitar" aria-label="Quitar jugador" (click)="quitarJugador(i)">✕</button>
+              </div>
+            }
+          </div>
+          <button type="button" class="link" (click)="agregarJugador()">+ Agregar jugador</button>
+
+          <div class="botones">
+            <button type="submit" class="principal" [disabled]="enviando()">
+              {{ enviando() ? 'Enviando...' : (directa() ? 'Inscribir equipo' : 'Enviar solicitud') }}
+            </button>
+            <button type="button" class="secundario" (click)="mostrarForm.set(false)">Cancelar</button>
+          </div>
+        </form>
+      }
+    }
+  }
+</section>
