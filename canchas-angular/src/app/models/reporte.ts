@@ -7,6 +7,15 @@ export interface Reporte {
   porCancha: PorCancha[];
   mapaCalor: MapaCalor;
   clientesFrecuentes: ClienteFrecuente[];
+  /** Agregado en la fase 6: Yape vs efectivo vs por cobrar. */
+  porMetodo?: PorMetodo[];
+}
+
+/** metodo: YAPE, EFECTIVO (en el recinto o confirmada por el admin) o POR_COBRAR (pendiente sin pago). */
+export interface PorMetodo {
+  metodo: 'YAPE' | 'EFECTIVO' | 'POR_COBRAR';
+  reservas: number;
+  ingresos: number;
 }
 
 export interface Indicadores {

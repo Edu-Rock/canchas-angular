@@ -28,7 +28,8 @@
     } @else {
       @if (totalPorPagar() > 0) {
         <p class="aviso">
-          Tienes <strong>S/ {{ totalPorPagar() }}</strong> pendientes de pago. Paga en el recinto antes de jugar.
+          Tienes <strong>S/ {{ totalPorPagar() }}</strong> pendientes de pago. Paga ahora con <strong>Yape</strong>
+          o en el recinto antes de jugar.
         </p>
       }
       <div class="tarjetas">
@@ -36,13 +37,23 @@
           <article class="tarjeta">
             <div class="tarjeta-top">
               <strong>{{ r.canchaNombre }}</strong>
-              <span class="chip" [class]="r.estadoReserva.toLowerCase()">{{ etiqueta(r) }}</span>
+              <span class="chip" [class]="r.metodoPago ? 'pagada' : r.estadoReserva.toLowerCase()">{{ etiqueta(r) }}</span>
             </div>
             <p class="cuando">{{ r.fechaReserva }} · {{ hhmm(r.horaInicio) }}–{{ hhmm(r.horaFin) }}</p>
             <p class="monto">S/ {{ r.totalPago }} <small>· Reserva #{{ r.id }}</small></p>
-            <button type="button" class="danger" [disabled]="cancelando() === r.id" (click)="cancelar(r)">
-              {{ cancelando() === r.id ? 'Cancelando...' : 'Cancelar' }}
-            </button>
+            <div class="botones">
+              @if (sePuedePagar(r) && pagandoId() !== r.id) {
+                <button type="button" class="yape" (click)="pagandoId.set(r.id)">Pagar con Yape</button>
+              }
+              @if (r.metodoPago !== 'YAPE') {
+                <button type="button" class="danger" [disabled]="cancelando() === r.id" (click)="cancelar(r)">
+                  {{ cancelando() === r.id ? 'Cancelando...' : 'Cancelar' }}
+                </button>
+              }
+            </div>
+            @if (pagandoId() === r.id) {
+              <app-pago-yape [reserva]="r" (pagada)="alPagar($event)" (cerrar)="pagandoId.set(null)" />
+            }
           </article>
         }
       </div>

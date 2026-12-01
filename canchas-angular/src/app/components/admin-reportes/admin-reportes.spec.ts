@@ -68,4 +68,19 @@ describe('AdminReportes', () => {
     expect(component.intensidad(2)).toBe(1);
     expect(component.intensidad(1)).toBe(0.5);
   });
+
+  it('separa los ingresos por medio de pago con su porcentaje', async () => {
+    httpMock.expectOne((r) => r.url === url).flush({
+      ...reporte,
+      porMetodo: [
+        { metodo: 'YAPE', reservas: 6, ingresos: 600 },
+        { metodo: 'EFECTIVO', reservas: 4, ingresos: 300 },
+        { metodo: 'POR_COBRAR', reservas: 2, ingresos: 100 }
+      ]
+    });
+    await fixture.whenStable();
+
+    expect(component.porMetodo().map((m) => m.porcentaje)).toEqual([60, 30, 10]);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Yape (en línea)');
+  });
 });

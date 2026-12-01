@@ -1,0 +1,46 @@
+<div class="yape">
+  <div class="cabecera">
+    <span class="logo">yape</span>
+    <div>
+      <strong>Pagar S/ {{ reserva().totalPago }} con Yape</strong>
+      <small>{{ reserva().canchaNombre }} · {{ reserva().fechaReserva }} · {{ hhmm(reserva().horaInicio) }}–{{ hhmm(reserva().horaFin) }}</small>
+    </div>
+    <button type="button" class="cerrar" aria-label="Cerrar" [disabled]="procesando()" (click)="cerrar.emit()">✕</button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="pagar()" novalidate>
+    <label for="celular">Celular de Yape</label>
+    <input id="celular" type="tel" inputmode="numeric" maxlength="9" formControlName="celular"
+           placeholder="987654321" autocomplete="tel-national" [class.input-error]="invalido('celular')" />
+    @if (invalido('celular')) {
+      <small class="field-error">Ingresa los 9 dígitos de tu celular.</small>
+    }
+
+    <label for="otp">Código de aprobación</label>
+    <input id="otp" type="text" inputmode="numeric" maxlength="6" formControlName="otp"
+           placeholder="6 dígitos" autocomplete="one-time-code" [class.input-error]="invalido('otp')" />
+    @if (invalido('otp')) {
+      <small class="field-error">El código tiene 6 dígitos.</small>
+    }
+    <small class="ayuda">Lo encuentras en tu app Yape → menú → <strong>Código de aprobación</strong>. Dura pocos minutos.</small>
+
+    @if (rechazo()) {
+      <p class="rechazo">{{ rechazo() }}</p>
+    }
+
+    <button type="submit" class="pagar" [disabled]="procesando()">
+      @switch (paso()) {
+        @case ('token') { Validando tu Yape... }
+        @case ('cobro') { Procesando el pago... }
+        @default { Pagar S/ {{ reserva().totalPago }} }
+      }
+    </button>
+  </form>
+
+  @if (modoPrueba) {
+    <p class="prueba">
+      🧪 <strong>Modo prueba</strong> (no se cobra dinero real): código <code>123456</code>;
+      celular <code>111111111</code> = aprobado, <code>111111112</code> a <code>111111118</code> = rechazos.
+    </p>
+  }
+</div>

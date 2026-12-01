@@ -6,6 +6,7 @@ import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
 import { Reserva, hhmm, hoyISO } from '../../models/reserva';
 import { mensajeDeError } from '../../models/api-error';
+import { PagoYape } from '../pago-yape/pago-yape';
 
 /**
  * "Mis reservas" del cliente que entró con Google.
@@ -14,7 +15,7 @@ import { mensajeDeError } from '../../models/api-error';
 @Component({
   selector: 'app-mis-reservas',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, PagoYape],
   templateUrl: './mis-reservas.html',
   styleUrl: './mis-reservas.css'
 })
@@ -27,6 +28,8 @@ export class MisReservas implements OnInit {
   readonly cargando = signal(true);
   readonly errorMessage = signal('');
   readonly cancelando = signal<number | null>(null);
+  /** Reserva cuyo formulario de Yape está abierto. */
+  readonly pagandoId = signal<number | null>(null);
 
   /** Activas que aún no empiezan, de la más cercana a la más lejana. */
   readonly proximas = computed(() =>
@@ -44,7 +47,7 @@ export class MisReservas implements OnInit {
 
   readonly totalPorPagar = computed(() =>
     this.proximas()
-      .filter((r) => r.estadoReserva === 'PENDIENTE')
+      .filter((r) => r.estadoReserva === 'PENDIENTE' && !r.metodoPago)
       .reduce((suma, r) => suma + r.totalPago, 0)
   );
 
@@ -88,16 +91,23 @@ export class MisReservas implements OnInit {
     });
   }
 
+  /** Pago con Yape aprobado: se reemplaza la reserva en la lista (ya CONFIRMADA). */
+  alPagar(pagada: Reserva): void {
+    this.pagandoId.set(null);
+    this.reservas.update((lista) => lista.map((r) => (r.id === pagada.id ? pagada : r)));
+  }
+
+  /** Se puede pagar con Yape: pendiente y sin pago registrado. */
+  sePuedePagar(r: Reserva): boolean {
+    return r.estadoReserva === 'PENDIENTE' && !r.metodoPago;
+  }
+
   /** Texto amigable del estado para el cliente. */
   etiqueta(r: Reserva): string {
-    switch (r.estadoReserva) {
-      case 'PENDIENTE':
-        return 'Pendiente de pago';
-      case 'CONFIRMADA':
-        return 'Confirmada';
-      default:
-        return 'Cancelada';
-    }
+    if (r.estadoReserva === 'CANCELADA') return 'Cancelada';
+    if (r.metodoPago === 'YAPE') return 'Pagada con Yape';
+    if (r.metodoPago === 'EFECTIVO') return 'Pagada en el recinto';
+    return r.estadoReserva === 'PENDIENTE' ? 'Pendiente de pago' : 'Confirmada';
   }
 
   private yaEmpezo(r: Reserva): boolean {

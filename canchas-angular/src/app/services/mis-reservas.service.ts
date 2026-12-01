@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_URL } from '../api.config';
 import { Reserva, ReservaClienteRequest } from '../models/reserva';
+import { PagoResponse } from '../models/pago';
 
 /**
  * Reservas del cliente que entró con Google. El backend lo identifica por su token:
@@ -28,5 +29,13 @@ export class MisReservasService {
   /** PATCH /api/mis-reservas/{id}/cancelar → 409 si ya empezó o ya estaba cancelada. */
   cancelar(id: number): Observable<Reserva> {
     return this.http.patch<Reserva>(`${this.apiUrl}/${id}/cancelar`, {});
+  }
+
+  /**
+   * POST /api/mis-reservas/{id}/pagar-yape con el token de Yape (no el celular ni el OTP).
+   * Responde 200 aunque el pago sea rechazado: revisar `aprobado`. 409 si ya estaba pagada o ya empezó.
+   */
+  pagarConYape(id: number, token: string): Observable<PagoResponse> {
+    return this.http.post<PagoResponse>(`${this.apiUrl}/${id}/pagar-yape`, { token });
   }
 }

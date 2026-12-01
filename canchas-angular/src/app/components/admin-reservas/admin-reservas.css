@@ -141,3 +141,26 @@ tr.cancelada td {
   border-radius: 8px;
   font-weight: 600;
 }
+
+.success-outline {
+  color: #166534;
+  background: white;
+  border: 1px solid #86efac;
+}
+
+.pago {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pago-yape {
+  color: #742284;
+}
+
+.pago-efectivo {
+  color: #166534;
+}
+
+.pago-por-cobrar {
+  color: #b45309;
+}

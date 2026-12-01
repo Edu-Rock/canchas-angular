@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_URL } from '../api.config';
 import { PageResponse } from '../models/page-response';
-import { Disponibilidad, Reserva, ReservaRequest } from '../models/reserva';
+import { Disponibilidad, EstadoReserva, Reserva, ReservaRequest } from '../models/reserva';
 
 @Injectable({
   providedIn: 'root'
@@ -36,6 +36,16 @@ export class ReservaService {
   /** PUT /api/reservas/{id}. Requiere JWT. */
   actualizar(id: number, reserva: ReservaRequest): Observable<Reserva> {
     return this.http.put<Reserva>(`${this.apiUrl}/${id}`, reserva);
+  }
+
+  /** PATCH /api/reservas/{id}/estado → cancelar o reactivar (reactivar puede dar 409). Requiere JWT. */
+  cambiarEstado(id: number, estado: EstadoReserva): Observable<Reserva> {
+    return this.http.patch<Reserva>(`${this.apiUrl}/${id}/estado`, { estado });
+  }
+
+  /** POST /api/reservas/{id}/pago-efectivo → la reserva queda CONFIRMADA con metodoPago EFECTIVO. Solo ADMIN. */
+  registrarPagoEfectivo(id: number): Observable<Reserva> {
+    return this.http.post<Reserva>(`${this.apiUrl}/${id}/pago-efectivo`, {});
   }
 
   /** DELETE /api/reservas/{id} → 204. Requiere JWT. */

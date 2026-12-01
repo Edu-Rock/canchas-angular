@@ -12,6 +12,7 @@ import { Disponibilidad, Reserva, ReservaClienteRequest, ReservaRequest, hhmm, h
 import { Observable } from 'rxjs';
 import { mensajeDeError } from '../../models/api-error';
 import { ToastService } from '../../services/toast.service';
+import { PagoYape } from '../pago-yape/pago-yape';
 
 /** Un bloque de 1 hora de la grilla ("18:00" → "19:00") y si se puede reservar. */
 interface Slot {
@@ -30,7 +31,7 @@ interface Slot {
 @Component({
   selector: 'app-reservar',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, PagoYape],
   templateUrl: './reservar.html',
   styleUrl: './reservar.css'
 })
@@ -64,6 +65,8 @@ export class Reservar implements OnInit {
   readonly guardando = signal(false);
   readonly errorMessage = signal('');
   readonly reservaCreada = signal<Reserva | null>(null);
+  /** Formulario de Yape visible debajo de la reserva recién creada por un cliente. */
+  readonly pagoAbierto = signal(false);
 
   /** Hora de inicio elegida en la grilla ("18:00"), o null. */
   readonly inicioSeleccionado = signal<string | null>(null);
@@ -167,9 +170,16 @@ export class Reservar implements OnInit {
     });
   }
 
+  /** Pago con Yape aprobado justo después de reservar. */
+  alPagar(pagada: Reserva): void {
+    this.reservaCreada.set(pagada);
+    this.pagoAbierto.set(false);
+  }
+
   seleccionar(slot: Slot): void {
     if (slot.estado !== 'libre') return;
     this.reservaCreada.set(null);
+    this.pagoAbierto.set(false);
     this.errorMessage.set('');
     this.inicioSeleccionado.set(slot.inicio);
   }
@@ -224,9 +234,10 @@ export class Reservar implements OnInit {
       next: (reserva) => {
         this.guardando.set(false);
         this.reservaCreada.set(reserva);
+        this.pagoAbierto.set(esCliente);
         const detalle = `${reserva.canchaNombre}, ${reserva.fechaReserva} ${hhmm(reserva.horaInicio)}–${hhmm(reserva.horaFin)} · S/ ${reserva.totalPago}`;
         if (esCliente) {
-          this.toast.exito(`Reserva #${reserva.id} registrada`, `${detalle}. Pendiente de pago: la verás en "Mis reservas".`);
+          this.toast.exito(`Reserva #${reserva.id} registrada`, `${detalle}. Págala ahora con Yape o en el recinto.`);
         } else {
           this.toast.exito(`Reserva #${reserva.id} confirmada`, detalle);
         }

@@ -75,6 +75,22 @@
         </article>
       </div>
 
+      <!-- Medios de pago (fase 6) -->
+      @if (porMetodo().length > 0) {
+        <article class="panel">
+          <h2>Ingresos por medio de pago</h2>
+          <ul class="metodos">
+            @for (m of porMetodo(); track m.metodo) {
+              <li>
+                <div class="fila"><strong>{{ nombreMetodo(m.metodo) }}</strong><span>{{ soles(m.ingresos) }}</span></div>
+                <div class="barra-h" [class]="'metodo-' + m.metodo.toLowerCase()"><span [style.width.%]="m.porcentaje"></span></div>
+                <small>{{ m.reservas }} reservas · {{ m.porcentaje }} % de los ingresos</small>
+              </li>
+            }
+          </ul>
+        </article>
+      }
+
       <!-- Mapa de calor -->
       <article class="panel">
         <h2>Horas pico <small>(horas reservadas por día y hora)</small></h2>

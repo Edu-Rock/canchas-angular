@@ -33,4 +33,12 @@ describe('MisReservasService', () => {
     expect(req.request.method).toBe('PATCH');
     req.flush({});
   });
+
+  it('pagarConYape envía solo el token (el monto lo calcula el backend)', () => {
+    service.pagarConYape(5, 'tok-yape').subscribe();
+    const req = httpMock.expectOne(`${URL}/5/pagar-yape`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ token: 'tok-yape' });
+    req.flush({});
+  });
 });

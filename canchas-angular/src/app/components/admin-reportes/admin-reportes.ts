@@ -120,6 +120,24 @@ export class AdminReportes implements OnInit {
   }
 
   /** "2026-11" → "Nov 2026" */
+  /** Fase 6: participación de cada medio de pago en los ingresos (Yape, efectivo, por cobrar). */
+  readonly porMetodo = computed(() => {
+    const lista = this.reporte()?.porMetodo ?? [];
+    const total = lista.reduce((suma, m) => suma + m.ingresos, 0);
+    return lista.map((m) => ({ ...m, porcentaje: total > 0 ? Math.round((m.ingresos / total) * 1000) / 10 : 0 }));
+  });
+
+  nombreMetodo(metodo: string): string {
+    switch (metodo) {
+      case 'YAPE':
+        return 'Yape (en línea)';
+      case 'EFECTIVO':
+        return 'Efectivo / en el recinto';
+      default:
+        return 'Por cobrar';
+    }
+  }
+
   nombreMes(mes: string): string {
     const [anio, m] = mes.split('-');
     return `${MESES[Number(m) - 1]} ${anio}`;

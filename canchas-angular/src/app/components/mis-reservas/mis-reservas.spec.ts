@@ -63,4 +63,20 @@ describe('MisReservas', () => {
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Aún no tienes reservas');
   });
+
+  it('una reserva pendiente ofrece "Pagar con Yape" y al pagarse queda como pagada', async () => {
+    httpMock.expectOne(URL).flush([reserva(1, '2099-01-01', 'PENDIENTE')]);
+    await fixture.whenStable();
+    const html = fixture.nativeElement as HTMLElement;
+    const boton = html.querySelector<HTMLButtonElement>('button.yape');
+    expect(boton?.textContent).toContain('Pagar con Yape');
+
+    const c = fixture.componentInstance;
+    c.alPagar({ ...reserva(1, '2099-01-01', 'CONFIRMADA'), metodoPago: 'YAPE' });
+    await fixture.whenStable();
+
+    expect(c.etiqueta(c.proximas()[0])).toBe('Pagada con Yape');
+    expect(c.totalPorPagar()).toBe(0);
+    expect(html.querySelector('button.danger')).toBeNull(); // pagada con Yape: no se cancela desde la web
+  });
 });

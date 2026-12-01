@@ -25,6 +25,7 @@
             <th>Teléfono</th>
             <th>Total</th>
             <th>Estado</th>
+            <th>Pago</th>
             <th>Acciones</th>
           </tr>
         </thead>
@@ -39,15 +40,23 @@
               <td>{{ r.clienteTelefono || '—' }}</td>
               <td>S/ {{ r.totalPago }}</td>
               <td><span class="badge" [class]="'estado-' + r.estadoReserva">{{ r.estadoReserva }}</span></td>
+              <td><span class="pago" [class]="'pago-' + pago(r).replace(' ', '-').toLowerCase()">{{ pago(r) }}</span></td>
               <td class="acciones">
                 @if (confirmandoId() === r.id) {
                   <span class="pregunta">¿Eliminar?</span>
                   <button type="button" class="danger" [disabled]="procesandoId() === r.id" (click)="eliminar(r)">Sí</button>
                   <button type="button" class="secondary" (click)="cancelarEliminar()">No</button>
                 } @else {
+                  @if (r.estadoReserva === 'PENDIENTE' && !r.metodoPago) {
+                    <button type="button" class="success-outline" [disabled]="procesandoId() === r.id"
+                            (click)="cobrarEfectivo(r)">Cobrar efectivo</button>
+                  }
                   @if (r.estadoReserva !== 'CANCELADA') {
                     <button type="button" class="secondary" [disabled]="procesandoId() === r.id"
                             (click)="cancelar(r)">Cancelar</button>
+                  } @else {
+                    <button type="button" class="success-outline" [disabled]="procesandoId() === r.id"
+                            (click)="reactivar(r)">Reactivar</button>
                   }
                   <button type="button" class="danger-outline" (click)="pedirConfirmacion(r.id)">Eliminar</button>
                 }
@@ -55,7 +64,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="9" class="vacio">No hay reservas registradas.</td>
+              <td colspan="10" class="vacio">No hay reservas registradas.</td>
             </tr>
           }
         </tbody>

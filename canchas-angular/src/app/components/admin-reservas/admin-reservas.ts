@@ -2,11 +2,14 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { ReservaService } from '../../services/reserva.service';
-import { Reserva, ReservaRequest, hhmm } from '../../models/reserva';
+import { EstadoReserva, Reserva, hhmm } from '../../models/reserva';
 import { mensajeDeError } from '../../models/api-error';
 import { ToastService } from '../../services/toast.service';
 
-/** Listado de reservas (requiere JWT): cancelar (PUT estado CANCELADA) y eliminar con confirmación. */
+/**
+ * Listado de reservas (solo ADMIN): cancelar o reactivar (PATCH de estado), registrar el cobro en efectivo
+ * de las pendientes y eliminar con confirmación. La columna "Pago" muestra si se pagó con Yape o en el recinto.
+ */
 @Component({
   selector: 'app-admin-reservas',
   standalone: true,
@@ -44,28 +47,55 @@ export class AdminReservas implements OnInit {
     });
   }
 
+  /** PATCH: cancelar libera el horario. */
   cancelar(reserva: Reserva): void {
-    const solicitud: ReservaRequest = {
-      idCancha: reserva.idCancha,
-      clienteNombre: reserva.clienteNombre,
-      clienteTelefono: reserva.clienteTelefono,
-      fechaReserva: reserva.fechaReserva,
-      horaInicio: hhmm(reserva.horaInicio),
-      horaFin: hhmm(reserva.horaFin),
-      estadoReserva: 'CANCELADA'
-    };
+    this.cambiarEstado(reserva, 'CANCELADA', `Reserva #${reserva.id} cancelada`, 'El horario quedó libre.');
+  }
+
+  /** PATCH: reactivar una cancelada. El backend responde 409 si otro cliente ya tomó ese horario. */
+  reactivar(reserva: Reserva): void {
+    this.cambiarEstado(reserva, 'CONFIRMADA', `Reserva #${reserva.id} reactivada`,
+      `${reserva.canchaNombre}, ${reserva.fechaReserva} ${hhmm(reserva.horaInicio)}–${hhmm(reserva.horaFin)}`);
+  }
+
+  private cambiarEstado(reserva: Reserva, estado: EstadoReserva, titulo: string, detalle: string): void {
     this.procesandoId.set(reserva.id);
-    this.reservaService.actualizar(reserva.id, solicitud).subscribe({
+    this.reservaService.cambiarEstado(reserva.id, estado).subscribe({
       next: (actualizada) => {
         this.reservas.update((lista) => lista.map((r) => (r.id === actualizada.id ? actualizada : r)));
-        this.toast.exito(`Reserva #${reserva.id} cancelada`, 'El horario quedó libre.');
+        this.toast.exito(titulo, detalle);
         this.procesandoId.set(null);
       },
       error: (err: HttpErrorResponse) => {
-        this.toast.error('No se pudo cancelar la reserva', mensajeDeError(err, 'Intenta nuevamente.'));
+        const accion = estado === 'CANCELADA' ? 'cancelar' : 'reactivar';
+        this.toast.error(`No se pudo ${accion} la reserva`, mensajeDeError(err, 'Intenta nuevamente.'));
         this.procesandoId.set(null);
       }
     });
+  }
+
+  /** POST /pago-efectivo: el cliente pagó en el recinto → CONFIRMADA con metodoPago EFECTIVO. */
+  cobrarEfectivo(reserva: Reserva): void {
+    this.procesandoId.set(reserva.id);
+    this.reservaService.registrarPagoEfectivo(reserva.id).subscribe({
+      next: (actualizada) => {
+        this.reservas.update((lista) => lista.map((r) => (r.id === actualizada.id ? actualizada : r)));
+        this.toast.exito(`Reserva #${actualizada.id} cobrada en efectivo`, `S/ ${actualizada.totalPago} · ${actualizada.clienteNombre}`);
+        this.procesandoId.set(null);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.toast.error('No se pudo registrar el cobro', mensajeDeError(err, 'Intenta nuevamente.'));
+        this.procesandoId.set(null);
+      }
+    });
+  }
+
+  /** Texto de la columna "Pago". */
+  pago(r: Reserva): string {
+    if (r.metodoPago === 'YAPE') return 'Yape';
+    if (r.metodoPago === 'EFECTIVO') return 'Efectivo';
+    if (r.estadoReserva === 'PENDIENTE') return 'Por cobrar';
+    return '—';
   }
 
   pedirConfirmacion(id: number): void {

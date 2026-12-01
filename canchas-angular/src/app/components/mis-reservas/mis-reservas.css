@@ -137,9 +137,29 @@ h2 {
   background: #e2e8f0;
 }
 
-.danger {
-  align-self: flex-start;
+.chip.pagada {
+  color: #6b21a8;
+  background: #f3e8ff;
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 6px;
+}
+
+.yape {
+  padding: 6px 14px;
+  color: white;
+  background: #742284;
+  border: none;
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.danger {
   padding: 6px 12px;
   color: #b91c1c;
   background: #fee2e2;

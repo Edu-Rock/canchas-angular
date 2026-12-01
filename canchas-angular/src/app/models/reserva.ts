@@ -1,6 +1,9 @@
 /** Valores válidos de estado. Coinciden con el enum EstadoReserva.java del backend. */
 export type EstadoReserva = 'PENDIENTE' | 'CONFIRMADA' | 'CANCELADA';
 
+/** Cómo se pagó (MetodoPago.java). null/ausente = todavía no se pagó. */
+export type MetodoPago = 'YAPE' | 'EFECTIVO';
+
 /**
  * Lo que devuelve el backend (ReservaResponse.java).
  * Fechas "yyyy-MM-dd" y horas "HH:mm" o "HH:mm:ss" (tal como las envía Spring).
@@ -16,6 +19,8 @@ export interface Reserva {
   horaFin: string;
   totalPago: number;
   estadoReserva: EstadoReserva;
+  /** Agregado en la fase 6. */
+  metodoPago?: MetodoPago | null;
 }
 
 /** Lo que se envía en POST/PUT (ReservaRequest.java). El total lo calcula el backend. */

@@ -23,10 +23,16 @@
     <p class="success">
       ✔ Reserva #{{ r.id }} registrada: {{ r.canchaNombre }}, {{ r.fechaReserva }},
       {{ hhmm(r.horaInicio) }}–{{ hhmm(r.horaFin) }}, a nombre de {{ r.clienteNombre }}. Total: S/ {{ r.totalPago }}
+      @if (r.metodoPago === 'YAPE') {
+        · <strong>Pagada con Yape</strong>
+      }
       @if (auth.esCliente()) {
         · <a routerLink="/mis-reservas">Ver mis reservas</a>
       }
     </p>
+    @if (pagoAbierto() && auth.esCliente() && r.estadoReserva === 'PENDIENTE' && !r.metodoPago) {
+      <app-pago-yape [reserva]="r" (pagada)="alPagar($event)" (cerrar)="pagoAbierto.set(false)" />
+    }
   }
   @if (errorMessage()) {
     <p class="error">{{ errorMessage() }}</p>
@@ -100,7 +106,7 @@
           }
 
           @if (auth.esCliente()) {
-            <p class="nota-pago">La reserva queda <strong>pendiente de pago</strong>: pagas en el recinto antes de jugar.</p>
+            <p class="nota-pago">La reserva queda <strong>pendiente de pago</strong>: al confirmarla podrás pagarla al instante con <strong>Yape</strong> o pagar en el recinto antes de jugar.</p>
           }
 
           <button type="submit" [disabled]="guardando() || !finSeleccionado()">
