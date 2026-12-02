@@ -4,7 +4,10 @@
       <h1>Reservas</h1>
       <p class="intro">Todas las reservas registradas, de la más reciente a la más antigua.</p>
     </div>
-    <a class="primary-button" routerLink="/reservar">+ Nueva reserva</a>
+    <div class="botones-cabecera">
+      <a class="checkin-button" routerLink="/admin/check-in">Check-in</a>
+      <a class="primary-button" routerLink="/reservar">+ Nueva reserva</a>
+    </div>
   </div>
   @if (errorMessage()) {
     <p class="error">{{ errorMessage() }}</p>
@@ -32,14 +35,24 @@
         <tbody>
           @for (r of reservas(); track r.id) {
             <tr [class.cancelada]="r.estadoReserva === 'CANCELADA'">
-              <td>{{ r.id }}</td>
+              <td>
+                {{ r.id }}
+                @if (r.codigo) {
+                  <br /><small class="codigo">{{ r.codigo }}</small>
+                }
+              </td>
               <td>{{ r.fechaReserva }}</td>
               <td>{{ hhmm(r.horaInicio) }}–{{ hhmm(r.horaFin) }}</td>
               <td>{{ r.canchaNombre }}</td>
               <td>{{ r.clienteNombre }}</td>
               <td>{{ r.clienteTelefono || '—' }}</td>
               <td>S/ {{ r.totalPago }}</td>
-              <td><span class="badge" [class]="'estado-' + r.estadoReserva">{{ r.estadoReserva }}</span></td>
+              <td>
+                <span class="badge" [class]="'estado-' + r.estadoReserva">{{ r.estadoReserva }}</span>
+                @if (r.fechaAsistencia) {
+                  <br /><span class="asistio">✓ Asistió {{ r.fechaAsistencia.substring(11, 16) }}</span>
+                }
+              </td>
               <td><span class="pago" [class]="'pago-' + pago(r).replace(' ', '-').toLowerCase()">{{ pago(r) }}</span></td>
               <td class="acciones">
                 @if (confirmandoId() === r.id) {

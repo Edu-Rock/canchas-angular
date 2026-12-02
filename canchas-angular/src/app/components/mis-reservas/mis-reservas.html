@@ -41,6 +41,9 @@
             </div>
             <p class="cuando">{{ r.fechaReserva }} · {{ hhmm(r.horaInicio) }}–{{ hhmm(r.horaFin) }}</p>
             <p class="monto">S/ {{ r.totalPago }} <small>· Reserva #{{ r.id }}</small></p>
+            @if (r.codigo) {
+              <p class="codigo">Código para el check-in: <strong>{{ r.codigo }}</strong></p>
+            }
             <div class="botones">
               @if (r.metodoPago) {
                 <button type="button" class="recibo" (click)="comprobanteId.set(r.id)">🧾 Comprobante</button>

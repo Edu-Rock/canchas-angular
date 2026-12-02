@@ -51,6 +51,10 @@ export const routes: Routes = [
         loadComponent: () => import('./components/admin-reservas/admin-reservas').then((m) => m.AdminReservas)
       },
       {
+        path: 'check-in', title: 'Check-in',
+        loadComponent: () => import('./components/admin-checkin/admin-checkin').then((m) => m.AdminCheckin)
+      },
+      {
         path: 'campeonatos', title: 'Administrar campeonatos',
         loadComponent: () => import('./components/admin-campeonatos/admin-campeonatos').then((m) => m.AdminCampeonatos)
       },

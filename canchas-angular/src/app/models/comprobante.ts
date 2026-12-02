@@ -25,4 +25,6 @@ export interface Comprobante {
   /** Número de operación de Mercado Pago (null en efectivo). */
   idOperacion: string | null;
   estadoReserva: EstadoReserva;
+  /** Código para el check-in (ej. "CG-7KX9M2"); va en el QR del recibo. */
+  codigoReserva?: string | null;
 }

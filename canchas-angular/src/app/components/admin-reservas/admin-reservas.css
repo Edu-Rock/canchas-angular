@@ -164,3 +164,30 @@ tr.cancelada td {
 .pago-por-cobrar {
   color: #b45309;
 }
+
+.botones-cabecera {
+  display: flex;
+  gap: 10px;
+}
+
+.checkin-button {
+  padding: 10px 16px;
+  color: #1e3a8a;
+  background: #dbeafe;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.codigo {
+  font-family: ui-monospace, Consolas, monospace;
+  color: #475569;
+}
+
+.asistio {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #15803d;
+}

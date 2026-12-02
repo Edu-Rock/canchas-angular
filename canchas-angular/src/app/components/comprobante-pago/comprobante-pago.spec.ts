@@ -13,7 +13,8 @@ describe('ComprobantePago', () => {
     numero: 'R001-00000012', fechaEmision: '2026-12-01T10:15:02', idReserva: 7,
     clienteNombre: 'Ana Pérez', clienteEmail: 'ana@gmail.com', clienteTelefono: '987654321',
     canchaNombre: 'Cancha Norte', fechaReserva: '2026-12-05', horaInicio: '18:00:00', horaFin: '20:00:00',
-    horas: 2, precioHora: 70, total: 140, metodoPago: 'YAPE', idOperacion: '1325874', estadoReserva: 'CONFIRMADA'
+    horas: 2, precioHora: 70, total: 140, metodoPago: 'YAPE', idOperacion: '1325874', estadoReserva: 'CONFIRMADA',
+    codigoReserva: 'CG-7KX9M2'
   };
 
   function crear(admin: boolean): void {
@@ -46,6 +47,16 @@ describe('ComprobantePago', () => {
     expect(texto).toContain('S/ 140.00');
     expect(texto).toContain('Yape (Mercado Pago)');
     expect(texto).toContain('1325874');
+  });
+
+  it('el recibo trae el código de la reserva con su QR para el check-in', async () => {
+    crear(false);
+    httpMock.expectOne(`${API}/mis-reservas/7/comprobante`).flush(comprobante);
+    await fixture.whenStable();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.tarjeta-codigo')?.textContent).toContain('CG-7KX9M2');
+    expect(el.querySelector('svg[aria-label="QR de la reserva CG-7KX9M2"]')).not.toBeNull();
   });
 
   it('el admin usa su ruta y ve el error si la reserva aún no está pagada', async () => {

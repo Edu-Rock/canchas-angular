@@ -5,6 +5,7 @@ import { Comprobante } from '../../models/comprobante';
 import { hhmm } from '../../models/reserva';
 import { mensajeDeError } from '../../models/api-error';
 import { RECINTO } from '../../recinto.config';
+import { TarjetaCodigo } from '../tarjeta-codigo/tarjeta-codigo';
 
 /**
  * Comprobante de pago (recibo) de una reserva pagada con Yape o en efectivo, en una ventana encima de la página.
@@ -15,6 +16,7 @@ import { RECINTO } from '../../recinto.config';
 @Component({
   selector: 'app-comprobante-pago',
   standalone: true,
+  imports: [TarjetaCodigo],
   templateUrl: './comprobante-pago.html',
   styleUrl: './comprobante-pago.css',
   host: { '(document:keydown.escape)': 'cerrar.emit()' }

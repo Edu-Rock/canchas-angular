@@ -70,6 +70,13 @@
           <div><span>Estado</span><strong class="pagado">PAGADO</strong></div>
         </div>
 
+        @if (c.codigoReserva && c.estadoReserva !== 'CANCELADA') {
+          <!-- @defer: la librería del QR se descarga solo cuando se abre un recibo (no pesa en la carga inicial) -->
+          @defer (on immediate) {
+            <app-tarjeta-codigo [codigo]="c.codigoReserva" />
+          }
+        }
+
         @if (c.estadoReserva === 'CANCELADA') {
           <p class="anulada">La reserva fue cancelada después del pago. Consulta la devolución con el recinto.</p>
         }

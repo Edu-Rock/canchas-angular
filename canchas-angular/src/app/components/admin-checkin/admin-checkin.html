@@ -1,0 +1,84 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1>Check-in</h1>
+      <p class="intro">Escribe el código del recibo o escanea su QR con el celular del recinto.</p>
+    </div>
+    <a class="secundario" routerLink="/admin/reservas">← Reservas</a>
+  </div>
+
+  <form class="buscador" (submit)="$event.preventDefault(); buscar()">
+    <label for="codigo">Código de reserva</label>
+    <div class="fila">
+      <input id="codigo" type="text" autocomplete="off" placeholder="CG-7KX9M2" [value]="codigo()"
+             (input)="escribir($event)" />
+      <button type="submit" [disabled]="buscando()">{{ buscando() ? 'Buscando...' : 'Buscar' }}</button>
+    </div>
+  </form>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  @if (reserva(); as r) {
+    <article class="ficha" [class.lista]="r.fechaAsistencia">
+      <div class="ficha-top">
+        <strong class="cod">{{ r.codigo }}</strong>
+        @if (r.fechaAsistencia) {
+          <span class="chip asistio">✓ Asistió a las {{ r.fechaAsistencia.substring(11, 16) }}</span>
+        } @else {
+          <span class="chip" [class]="'chip estado-' + r.estadoReserva">{{ r.estadoReserva }}</span>
+        }
+      </div>
+      <p class="cliente">{{ r.clienteNombre }} @if (r.clienteTelefono) { · {{ r.clienteTelefono }} }</p>
+      <p>{{ r.canchaNombre }} · {{ fecha(r.fechaReserva) }} · {{ hhmm(r.horaInicio) }}–{{ hhmm(r.horaFin) }}</p>
+      <p>S/ {{ r.totalPago }} · {{ r.metodoPago ? 'Pagado (' + r.metodoPago + ')' : 'Sin pago registrado' }}</p>
+      @if (!r.fechaAsistencia) {
+        <button type="button" class="registrar" [disabled]="registrando()" (click)="registrar()">
+          {{ registrando() ? 'Registrando...' : 'Registrar asistencia' }}
+        </button>
+      }
+    </article>
+  }
+
+  <h2>Inasistencias</h2>
+  <div class="rango">
+    <label>Desde <input type="date" [value]="desde()" (change)="cambiarFecha('desde', $event)" /></label>
+    <label>Hasta <input type="date" [value]="hasta()" (change)="cambiarFecha('hasta', $event)" /></label>
+  </div>
+
+  @if (errorReporte()) {
+    <p class="error">{{ errorReporte() }}</p>
+  } @else if (reporte(); as rep) {
+    <div class="metricas">
+      <div><span>Reservas terminadas</span><strong>{{ rep.reservasTerminadas }}</strong></div>
+      <div><span>Asistieron</span><strong>{{ rep.asistidas }}</strong></div>
+      <div><span>No asistieron</span><strong>{{ rep.inasistencias }}</strong></div>
+      <div><span>% de inasistencia</span><strong>{{ rep.porcentajeInasistencia }}%</strong></div>
+    </div>
+    @if (rep.detalle.length > 0) {
+      <div class="tabla-wrap">
+        <table class="tabla">
+          <thead>
+            <tr><th>Código</th><th>Fecha</th><th>Horario</th><th>Cancha</th><th>Cliente</th><th>Teléfono</th></tr>
+          </thead>
+          <tbody>
+            @for (r of rep.detalle; track r.id) {
+              <tr>
+                <td class="mono">{{ r.codigo }}</td>
+                <td>{{ fecha(r.fechaReserva) }}</td>
+                <td>{{ hhmm(r.horaInicio) }}–{{ hhmm(r.horaFin) }}</td>
+                <td>{{ r.canchaNombre }}</td>
+                <td>{{ r.clienteNombre }}</td>
+                <td>{{ r.clienteTelefono || '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="message">Nadie faltó en este período.</p>
+    }
+    <p class="nota">Cuenta las reservas confirmadas que ya terminaron, creadas desde que existe el check-in.</p>
+  }
+</section>

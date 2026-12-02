@@ -222,3 +222,15 @@ tr.cancelada td {
   color: #b91c1c;
   font-weight: 600;
 }
+
+.codigo {
+  margin: 4px 0 0;
+  color: #475569;
+  font-size: 0.9rem;
+}
+
+.codigo strong {
+  font-family: ui-monospace, Consolas, monospace;
+  letter-spacing: 0.05em;
+  color: #0f172a;
+}

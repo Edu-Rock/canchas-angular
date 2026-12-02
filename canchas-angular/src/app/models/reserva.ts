@@ -21,6 +21,10 @@ export interface Reserva {
   estadoReserva: EstadoReserva;
   /** Agregado en la fase 6. */
   metodoPago?: MetodoPago | null;
+  /** Código para el check-in en el recinto, ej. "CG-7KX9M2" (mejora 1). */
+  codigo?: string | null;
+  /** Momento del check-in "yyyy-MM-ddTHH:mm:ss", o null si el cliente todavía no llega. */
+  fechaAsistencia?: string | null;
 }
 
 /** Lo que se envía en POST/PUT (ReservaRequest.java). El total lo calcula el backend. */
