@@ -5,6 +5,7 @@
     <a routerLink="/canchas">Canchas</a>
     <a routerLink="/reservar">Reservar</a>
     <a routerLink="/campeonatos">Campeonatos</a>
+    <a routerLink="/" fragment="contacto">Contacto</a>
     @if (auth.autenticado()) {
       @if (auth.esAdmin()) {
         <a routerLink="/admin">Administración</a>
@@ -31,3 +32,4 @@
 </header>
 <router-outlet />
 <app-toast-container />
+<app-boton-whatsapp />

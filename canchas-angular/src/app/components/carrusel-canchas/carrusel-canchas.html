@@ -1,0 +1,79 @@
+@if (diapositivas().length > 0) {
+  <section class="carrusel" [class.compacto]="compacto()" aria-roledescription="carrusel" aria-label="Canchas del recinto">
+    <!-- Barra de tiempo: se reinicia en cada cambio de cancha -->
+    @for (p of [paso()]; track p) {
+      <div class="indicador" [class.detenido]="pausado()" [style.animation-duration.ms]="INTERVALO_MS"></div>
+    }
+
+    <div class="escenario" #escenario>
+      @for (d of diapositivas(); track d.id; let i = $index) {
+        <div class="tarjeta" [style]="estilo(i)"
+             [class.activa]="i === activa()" [class.saliendo]="i === saliendo()" [class.sin-transicion]="i === sinTransicion()"
+             [attr.aria-hidden]="i !== activa()">
+          <app-ilustracion-cancha class="fondo" [tipoGrass]="d.tipoGrass" [nombre]="d.nombre" [imagenUrl]="d.imagenUrl" />
+          <div class="miniatura">
+            <span class="linea"></span>
+            <span class="lugar">{{ d.lugar }}</span>
+            <strong>{{ d.titulo1 }}</strong>
+            <strong>{{ d.titulo2 }}</strong>
+          </div>
+        </div>
+      }
+      <div class="sombra"></div>
+
+      <!-- Textos de la cancha activa: se vuelven a crear (y animar) en cada cambio -->
+      @for (d of [actual()]; track paso()) {
+        <div class="detalles" aria-live="polite">
+          <div class="caja-lugar"><div class="lugar">{{ d.lugar }}</div></div>
+          <div class="caja-titulo"><h2 class="titulo-1">{{ d.titulo1 }}</h2></div>
+          @if (d.titulo2) {
+            <div class="caja-titulo"><div class="titulo-2">{{ d.titulo2 }}</div></div>
+          }
+          <p class="descripcion">{{ d.descripcion }}</p>
+          <div class="acciones">
+            @if (d.disponible) {
+              <a class="reservar" routerLink="/reservar" [queryParams]="{ cancha: d.id }">Reservar esta cancha</a>
+            }
+            <a class="ver" routerLink="/canchas">Ver todas las canchas</a>
+            @if (conWhatsapp) {
+              <a class="whatsapp" [href]="whatsappDe(d)" target="_blank" rel="noopener"
+                 [attr.aria-label]="'Consultar por WhatsApp sobre ' + d.nombre" title="Consultar por WhatsApp">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5c-5.2 0-9.4 4-9.4 9 0 1.8.5 3.4 1.5 4.8L3 21.2l5.1-1.3c1.2.6 2.5.9 3.9.9 5.2 0 9.4-4 9.4-9.1s-4.2-9.2-9.4-9.2Zm0 16.5c-1.2 0-2.4-.3-3.4-.8l-.4-.2-3 .8.8-2.8-.3-.4a7.2 7.2 0 0 1-1.2-4c0-4 3.4-7.3 7.5-7.3s7.5 3.3 7.5 7.3-3.4 7.4-7.5 7.4Z" /><path fill="currentColor" d="M9.4 7.6c.2 0 .4 0 .5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.1.1-.2.3 0 .5.6 1.1 1.5 2 2.7 2.6.2.1.4.1.5-.1l.6-.7c.2-.2.3-.2.6-.1l1.6.8c.2.1.4.2.4.4 0 .5-.2 1.3-.9 1.6-.6.3-1.4.4-2.4 0a9 9 0 0 1-4.6-4.2c-.6-1.1-.6-2.2 0-2.9.3-.5.6-.7 1-.7h-.1Z" /></svg>
+              </a>
+            }
+          </div>
+        </div>
+      }
+
+      @if (total() > 1) {
+        @if (paginacion(); as pos) {
+          <div class="paginacion" [style.transform]="'translate(' + pos.x + 'px, ' + pos.y + 'px)'">
+            <button type="button" class="flecha" (click)="anterior()" aria-label="Cancha anterior">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
+            </button>
+            <button type="button" class="flecha" (click)="siguiente()" aria-label="Cancha siguiente">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
+            </button>
+            <div class="progreso"><div class="avance" [style.width.%]="progreso()"></div></div>
+            <div class="numero">
+              @for (n of [numero()]; track n) {
+                <span>{{ n }}</span>
+              }
+            </div>
+          </div>
+        } @else {
+          <div class="puntos">
+            @for (d of diapositivas(); track d.id; let i = $index) {
+              <button type="button" [class.actual]="i === activa()" (click)="irA(i)"
+                      [attr.aria-label]="'Ver ' + d.nombre"></button>
+            }
+          </div>
+        }
+      }
+    </div>
+  </section>
+} @else if (cargando()) {
+  <section class="carrusel cargando" aria-busy="true">
+    <div class="escenario"><p class="espera">Cargando canchas…</p></div>
+  </section>
+}

@@ -1,0 +1,427 @@
+/* Carrusel de canchas de la portada.
+   Inspirado en "Timed Cards Opening" de Dilum Sanjaya (CodePen, licencia MIT). */
+
+:host {
+  display: block;
+  --acento: #ecad29;
+  --duracion: 0.8s;
+  --curva: cubic-bezier(0.37, 0, 0.63, 1); /* equivalente a sine.inOut de GSAP */
+  --texto: rgba(255, 255, 255, 0.92);
+}
+
+.carrusel {
+  position: relative;
+  overflow: hidden;
+  background: #0f172a;
+  color: var(--texto);
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.escenario {
+  position: relative;
+  height: clamp(540px, calc(100vh - 64px), 760px);
+  overflow: hidden;
+}
+
+/* ---------- Barra de tiempo ---------- */
+.indicador {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  z-index: 60;
+  background: var(--acento);
+  transform-origin: left center;
+  animation-name: llenar;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.indicador.detenido {
+  animation-play-state: paused;
+}
+
+@keyframes llenar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* ---------- Tarjetas (fondo activo + miniaturas) ---------- */
+.tarjeta {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  box-shadow: 6px 6px 18px 2px rgba(0, 0, 0, 0.55);
+  transform-origin: center center;
+  transition-property: transform, width, height, border-radius;
+  transition-duration: var(--duracion);
+  transition-timing-function: var(--curva);
+  will-change: transform, width, height;
+}
+
+.tarjeta.activa {
+  box-shadow: none;
+}
+
+.tarjeta.sin-transicion {
+  transition: none !important;
+}
+
+.fondo {
+  position: absolute;
+  inset: 0;
+}
+
+.fondo ::ng-deep .imagen {
+  min-height: 0;
+}
+
+/* Texto sobre cada miniatura */
+.miniatura {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 40px 16px 18px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent);
+  transition: opacity 0.3s var(--curva) 0.3s;
+}
+
+.tarjeta.activa .miniatura,
+.tarjeta.saliendo .miniatura {
+  opacity: 0;
+  transition: none;
+}
+
+.miniatura .linea {
+  width: 30px;
+  height: 4px;
+  margin-bottom: 6px;
+  border-radius: 99px;
+  background: var(--texto);
+}
+
+.miniatura .lugar {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.miniatura strong {
+  font-family: 'Oswald', 'Inter', sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.5px;
+}
+
+/* Oscurece el lado izquierdo para que los textos se lean sobre cualquier foto */
+.sombra {
+  position: absolute;
+  inset: 0;
+  z-index: 21;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(2, 6, 23, 0.82) 0%, rgba(2, 6, 23, 0.55) 40%, rgba(2, 6, 23, 0.1) 75%);
+}
+
+/* ---------- Textos de la cancha activa ---------- */
+.detalles {
+  position: absolute;
+  z-index: 22;
+  left: clamp(20px, 5vw, 64px);
+  top: 50%;
+  width: min(620px, 48vw);
+  transform: translateY(-58%);
+}
+
+.caja-lugar,
+.caja-titulo {
+  /* Recorta solo arriba y abajo (para el efecto de subir), nunca a los lados */
+  clip-path: inset(0 -100vw 0 -100vw);
+}
+
+.lugar,
+.titulo-1,
+.titulo-2,
+.descripcion,
+.acciones {
+  animation: subir 0.7s var(--curva) both;
+}
+
+.lugar {
+  position: relative;
+  padding-top: 16px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.lugar::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 30px;
+  height: 4px;
+  border-radius: 99px;
+  background: #ffffff;
+}
+
+.titulo-1,
+.titulo-2 {
+  margin: 0;
+  font-family: 'Oswald', 'Inter', sans-serif;
+  font-size: clamp(38px, 5.2vw, 72px);
+  font-weight: 600;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  letter-spacing: 1px;
+  color: #ffffff;
+  animation-delay: 0.12s;
+}
+
+.titulo-2 {
+  animation-delay: 0.18s;
+}
+
+.descripcion {
+  margin: 16px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.85);
+  animation-delay: 0.3s;
+  animation-duration: 0.5s;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 26px;
+  animation-delay: 0.36s;
+  animation-duration: 0.5s;
+}
+
+.acciones a {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 24px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s, transform 0.2s;
+}
+
+.reservar {
+  color: #1a1a1a;
+  background: var(--acento);
+}
+
+.reservar:hover {
+  background: #f5c04a;
+  transform: translateY(-1px);
+}
+
+.ver {
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+.ver:hover {
+  color: #1a1a1a;
+  background: #ffffff;
+}
+
+.acciones .whatsapp {
+  justify-content: center;
+  width: 40px;
+  padding: 0;
+  color: #ffffff;
+  background: #25d366;
+}
+
+.acciones .whatsapp:hover {
+  background: #1ebe5b;
+  transform: translateY(-1px);
+}
+
+.acciones .whatsapp svg {
+  width: 22px;
+  height: 22px;
+}
+
+@keyframes subir {
+  from { transform: translateY(105%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* ---------- Paginación (escritorio) ---------- */
+.paginacion {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  transition: transform var(--duracion) var(--curva);
+}
+
+.flecha {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  color: rgba(255, 255, 255, 0.7);
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+
+.flecha:hover,
+.flecha:focus-visible {
+  color: #ffffff;
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+  outline: none;
+}
+
+.flecha svg {
+  width: 22px;
+  height: 22px;
+}
+
+.progreso {
+  width: clamp(160px, 26vw, 420px);
+  height: 3px;
+  margin-left: 6px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.avance {
+  height: 100%;
+  background: var(--acento);
+  transition: width var(--duracion) var(--curva);
+}
+
+.numero {
+  position: relative;
+  width: 56px;
+  height: 50px;
+  overflow: hidden;
+  font-size: 32px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.numero span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  animation: subir 0.6s var(--curva) both;
+}
+
+/* ---------- Puntos (celular) ---------- */
+.puntos {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  z-index: 60;
+  display: flex;
+  gap: 10px;
+  transform: translateX(-50%);
+}
+
+.puntos button {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  transition: width 0.3s var(--curva), background-color 0.3s;
+}
+
+.puntos button.actual {
+  width: 28px;
+  background: var(--acento);
+}
+
+/* ---------- Pantallas pequeñas ---------- */
+.compacto .escenario {
+  height: clamp(460px, 78vh, 620px);
+}
+
+.compacto .detalles {
+  width: auto;
+  right: 20px;
+  transform: translateY(-50%);
+}
+
+.compacto .sombra {
+  background: linear-gradient(180deg, rgba(2, 6, 23, 0.35) 0%, rgba(2, 6, 23, 0.8) 100%);
+}
+
+.compacto .descripcion {
+  font-size: 14px;
+}
+
+/* ---------- Mientras carga ---------- */
+.cargando .escenario {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(110deg, #0f172a 30%, #1e293b 50%, #0f172a 70%);
+  background-size: 200% 100%;
+  animation: brillo 1.4s linear infinite;
+}
+
+.espera {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 15px;
+}
+
+@keyframes brillo {
+  to { background-position: -200% 0; }
+}
+
+/* Respeta la preferencia del sistema de reducir animaciones */
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta,
+  .avance,
+  .paginacion {
+    transition-duration: 0.01s;
+  }
+  .lugar,
+  .titulo-1,
+  .titulo-2,
+  .descripcion,
+  .acciones,
+  .numero span,
+  .indicador {
+    animation: none;
+  }
+}
+
+/* ---------- Colores de los títulos (opción 3: dorado + blanco) ---------- */
+.titulo-1 {
+  color: #ecad29;   /* primera línea: CANCHA 1 */
+}
+
+.titulo-2 {
+  color: #ffffff;   /* segunda línea: MONUMENTAL */
+}
+
+.miniatura strong:first-of-type {
+  color: #ecad29;   /* "CANCHA 2" en las tarjetas pequeñas */
+}

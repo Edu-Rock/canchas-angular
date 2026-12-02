@@ -1,0 +1,60 @@
+.flotante {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 1000;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 18px 0 14px;
+  color: #ffffff;
+  background: #25d366;
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+  animation: aparecer 0.5s ease-out 1s both;
+}
+
+.flotante:hover,
+.flotante:focus-visible {
+  background: #1ebe5b;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+  outline: none;
+}
+
+.flotante svg {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(20px) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+
+/* En celular solo se ve el ícono redondo */
+@media (max-width: 640px) {
+  .flotante {
+    width: 56px;
+    padding: 0;
+    justify-content: center;
+    right: 16px;
+    bottom: 16px;
+  }
+  .texto {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flotante {
+    animation: none;
+  }
+}

@@ -4,11 +4,12 @@ import { AuthService } from './services/auth.service';
 import { ToastService } from './services/toast.service';
 import { GoogleIdentityService } from './services/google-identity.service';
 import { ToastContainer } from './components/toast-container/toast-container';
+import { BotonWhatsapp } from './components/boton-whatsapp/boton-whatsapp';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, ToastContainer],
+  imports: [RouterOutlet, RouterLink, ToastContainer, BotonWhatsapp],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

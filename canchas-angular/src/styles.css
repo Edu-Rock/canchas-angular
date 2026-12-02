@@ -1,27 +1,4 @@
+/* Fuentes de la portada (carrusel de canchas): Inter para textos y Oswald para títulos */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap');
+
 /* You can add global styles to this file, and also import other style files */
-
-/*
- * Impresión del comprobante de pago (componente comprobante-pago).
- * Al pulsar "Imprimir / Guardar PDF" el recibo se copia a <div class="zona-impresion"> al final del <body>
- * y solo esa zona sale en la hoja; el resto de la página se oculta mientras se imprime.
- */
-.zona-impresion {
-  display: none;
-}
-
-@media print {
-  body.imprimiendo-comprobante > *:not(.zona-impresion) {
-    display: none !important;
-  }
-
-  body.imprimiendo-comprobante > .zona-impresion {
-    display: block;
-    padding: 0;
-  }
-
-  body.imprimiendo-comprobante .zona-impresion .comprobante-hoja {
-    max-width: 640px;
-    margin: 0 auto;
-    border: none;
-  }
-}
