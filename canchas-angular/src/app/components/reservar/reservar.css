@@ -208,3 +208,14 @@ select {
   border-radius: 8px;
   font-size: 14px;
 }
+
+.enlace-recibo {
+  padding: 0;
+  color: #1e3a8a;
+  background: none;
+  border: none;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}

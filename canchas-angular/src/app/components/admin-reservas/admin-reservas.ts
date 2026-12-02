@@ -5,6 +5,7 @@ import { ReservaService } from '../../services/reserva.service';
 import { EstadoReserva, Reserva, hhmm } from '../../models/reserva';
 import { mensajeDeError } from '../../models/api-error';
 import { ToastService } from '../../services/toast.service';
+import { ComprobantePago } from '../comprobante-pago/comprobante-pago';
 
 /**
  * Listado de reservas (solo ADMIN): cancelar o reactivar (PATCH de estado), registrar el cobro en efectivo
@@ -13,7 +14,7 @@ import { ToastService } from '../../services/toast.service';
 @Component({
   selector: 'app-admin-reservas',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, ComprobantePago],
   templateUrl: './admin-reservas.html',
   styleUrl: './admin-reservas.css'
 })
@@ -26,6 +27,8 @@ export class AdminReservas implements OnInit {
   readonly errorMessage = signal('');
   readonly confirmandoId = signal<number | null>(null);
   readonly procesandoId = signal<number | null>(null);
+  /** Reserva cuyo comprobante de pago (recibo) está abierto. */
+  readonly comprobanteId = signal<number | null>(null);
 
   protected readonly hhmm = hhmm;
 

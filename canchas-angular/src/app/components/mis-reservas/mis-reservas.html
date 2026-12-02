@@ -42,6 +42,9 @@
             <p class="cuando">{{ r.fechaReserva }} · {{ hhmm(r.horaInicio) }}–{{ hhmm(r.horaFin) }}</p>
             <p class="monto">S/ {{ r.totalPago }} <small>· Reserva #{{ r.id }}</small></p>
             <div class="botones">
+              @if (r.metodoPago) {
+                <button type="button" class="recibo" (click)="comprobanteId.set(r.id)">🧾 Comprobante</button>
+              }
               @if (sePuedePagar(r) && pagandoId() !== r.id) {
                 <button type="button" class="yape" (click)="pagandoId.set(r.id)">Pagar con Yape</button>
               }
@@ -64,7 +67,7 @@
       <div class="tabla-wrap">
         <table class="tabla">
           <thead>
-            <tr><th>#</th><th>Cancha</th><th>Fecha</th><th>Horario</th><th>Total</th><th>Estado</th></tr>
+            <tr><th>#</th><th>Cancha</th><th>Fecha</th><th>Horario</th><th>Total</th><th>Estado</th><th>Recibo</th></tr>
           </thead>
           <tbody>
             @for (r of historial(); track r.id) {
@@ -75,6 +78,13 @@
                 <td>{{ hhmm(r.horaInicio) }}–{{ hhmm(r.horaFin) }}</td>
                 <td>S/ {{ r.totalPago }}</td>
                 <td>{{ etiqueta(r) }}</td>
+                <td>
+                  @if (r.metodoPago) {
+                    <button type="button" class="recibo" (click)="comprobanteId.set(r.id)">🧾 Ver</button>
+                  } @else {
+                    —
+                  }
+                </td>
               </tr>
             }
           </tbody>
@@ -84,4 +94,8 @@
   }
 
   <app-mis-inscripciones />
+
+  @if (comprobanteId(); as id) {
+    <app-comprobante-pago [idReserva]="id" (cerrar)="comprobanteId.set(null)" />
+  }
 </section>

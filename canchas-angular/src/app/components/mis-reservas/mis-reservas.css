@@ -159,6 +159,16 @@ h2 {
   cursor: pointer;
 }
 
+.recibo {
+  padding: 6px 12px;
+  color: #1e3a8a;
+  background: #e0e7ff;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .danger {
   padding: 6px 12px;
   color: #b91c1c;

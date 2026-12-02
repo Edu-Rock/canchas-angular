@@ -13,6 +13,7 @@ import { Observable } from 'rxjs';
 import { mensajeDeError } from '../../models/api-error';
 import { ToastService } from '../../services/toast.service';
 import { PagoYape } from '../pago-yape/pago-yape';
+import { ComprobantePago } from '../comprobante-pago/comprobante-pago';
 
 /** Un bloque de 1 hora de la grilla ("18:00" → "19:00") y si se puede reservar. */
 interface Slot {
@@ -31,7 +32,7 @@ interface Slot {
 @Component({
   selector: 'app-reservar',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, PagoYape],
+  imports: [ReactiveFormsModule, RouterLink, PagoYape, ComprobantePago],
   templateUrl: './reservar.html',
   styleUrl: './reservar.css'
 })
@@ -67,6 +68,8 @@ export class Reservar implements OnInit {
   readonly reservaCreada = signal<Reserva | null>(null);
   /** Formulario de Yape visible debajo de la reserva recién creada por un cliente. */
   readonly pagoAbierto = signal(false);
+  /** Comprobante de pago (recibo) de la reserva recién pagada, abierto en una ventana. */
+  readonly comprobanteAbierto = signal(false);
 
   /** Hora de inicio elegida en la grilla ("18:00"), o null. */
   readonly inicioSeleccionado = signal<string | null>(null);
@@ -180,6 +183,7 @@ export class Reservar implements OnInit {
     if (slot.estado !== 'libre') return;
     this.reservaCreada.set(null);
     this.pagoAbierto.set(false);
+    this.comprobanteAbierto.set(false);
     this.errorMessage.set('');
     this.inicioSeleccionado.set(slot.inicio);
   }

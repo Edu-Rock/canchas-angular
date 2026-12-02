@@ -25,6 +25,7 @@
       {{ hhmm(r.horaInicio) }}–{{ hhmm(r.horaFin) }}, a nombre de {{ r.clienteNombre }}. Total: S/ {{ r.totalPago }}
       @if (r.metodoPago === 'YAPE') {
         · <strong>Pagada con Yape</strong>
+        · <button type="button" class="enlace-recibo" (click)="comprobanteAbierto.set(true)">🧾 Ver comprobante</button>
       }
       @if (auth.esCliente()) {
         · <a routerLink="/mis-reservas">Ver mis reservas</a>
@@ -32,6 +33,9 @@
     </p>
     @if (pagoAbierto() && auth.esCliente() && r.estadoReserva === 'PENDIENTE' && !r.metodoPago) {
       <app-pago-yape [reserva]="r" (pagada)="alPagar($event)" (cerrar)="pagoAbierto.set(false)" />
+    }
+    @if (comprobanteAbierto() && r.metodoPago) {
+      <app-comprobante-pago [idReserva]="r.id" (cerrar)="comprobanteAbierto.set(false)" />
     }
   }
   @if (errorMessage()) {

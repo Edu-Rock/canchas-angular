@@ -8,6 +8,7 @@ import { Reserva, hhmm, hoyISO } from '../../models/reserva';
 import { mensajeDeError } from '../../models/api-error';
 import { PagoYape } from '../pago-yape/pago-yape';
 import { MisInscripciones } from '../mis-inscripciones/mis-inscripciones';
+import { ComprobantePago } from '../comprobante-pago/comprobante-pago';
 
 /**
  * "Mis reservas" del cliente que entró con Google.
@@ -16,7 +17,7 @@ import { MisInscripciones } from '../mis-inscripciones/mis-inscripciones';
 @Component({
   selector: 'app-mis-reservas',
   standalone: true,
-  imports: [RouterLink, PagoYape, MisInscripciones],
+  imports: [RouterLink, PagoYape, MisInscripciones, ComprobantePago],
   templateUrl: './mis-reservas.html',
   styleUrl: './mis-reservas.css'
 })
@@ -31,6 +32,8 @@ export class MisReservas implements OnInit {
   readonly cancelando = signal<number | null>(null);
   /** Reserva cuyo formulario de Yape está abierto. */
   readonly pagandoId = signal<number | null>(null);
+  /** Reserva cuyo comprobante de pago (recibo) está abierto. */
+  readonly comprobanteId = signal<number | null>(null);
 
   /** Activas que aún no empiezan, de la más cercana a la más lejana. */
   readonly proximas = computed(() =>

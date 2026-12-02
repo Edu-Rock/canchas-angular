@@ -1,0 +1,84 @@
+<div class="fondo" (click)="cerrar.emit()">
+  <div class="dialogo" role="dialog" aria-modal="true" aria-label="Comprobante de pago" (click)="$event.stopPropagation()">
+    <div class="barra">
+      <strong>🧾 Comprobante de pago</strong>
+      <div class="acciones">
+        <button type="button" class="imprimir" [disabled]="!comprobante()" (click)="imprimir()">
+          Imprimir / Guardar PDF
+        </button>
+        <button type="button" class="cerrar" aria-label="Cerrar" (click)="cerrar.emit()">✕</button>
+      </div>
+    </div>
+
+    @if (cargando()) {
+      <p class="message">Cargando comprobante...</p>
+    } @else if (errorMessage()) {
+      <p class="error">{{ errorMessage() }}</p>
+    } @else if (comprobante(); as c) {
+      <article class="comprobante-hoja" #hoja>
+        <header class="encabezado">
+          <div class="emisor">
+            <strong>{{ recinto.nombre }}</strong>
+            <span>{{ recinto.direccion }}, {{ recinto.distrito }}</span>
+            <span>{{ recinto.horario }}</span>
+          </div>
+          <div class="caja-numero">
+            <span>RECIBO DE PAGO</span>
+            <strong>{{ c.numero }}</strong>
+          </div>
+        </header>
+
+        <dl class="datos">
+          <div><dt>Fecha de emisión</dt><dd>{{ fechaHora(c.fechaEmision) }}</dd></div>
+          <div><dt>Reserva</dt><dd>#{{ c.idReserva }}</dd></div>
+          <div><dt>Cliente</dt><dd>{{ c.clienteNombre }}</dd></div>
+          @if (c.clienteEmail) {
+            <div><dt>Correo</dt><dd>{{ c.clienteEmail }}</dd></div>
+          }
+          @if (c.clienteTelefono) {
+            <div><dt>Teléfono</dt><dd>{{ c.clienteTelefono }}</dd></div>
+          }
+        </dl>
+
+        <table class="detalle">
+          <thead>
+            <tr><th>Descripción</th><th class="num">Horas</th><th class="num">P. unit.</th><th class="num">Importe</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                Alquiler de {{ c.canchaNombre }}<br />
+                <small>{{ fecha(c.fechaReserva) }} · {{ hhmm(c.horaInicio) }}–{{ hhmm(c.horaFin) }}</small>
+              </td>
+              <td class="num">{{ horas(c.horas) }}</td>
+              <td class="num">{{ soles(c.precioHora) }}</td>
+              <td class="num">{{ soles(c.total) }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="total">
+          <span>TOTAL PAGADO</span>
+          <strong>{{ soles(c.total) }}</strong>
+        </div>
+
+        <div class="pago">
+          <div><span>Medio de pago</span><strong [class.yape]="c.metodoPago === 'YAPE'">{{ medio(c) }}</strong></div>
+          @if (c.idOperacion) {
+            <div><span>N° de operación</span><strong>{{ c.idOperacion }}</strong></div>
+          }
+          <div><span>Estado</span><strong class="pagado">PAGADO</strong></div>
+        </div>
+
+        @if (c.estadoReserva === 'CANCELADA') {
+          <p class="anulada">La reserva fue cancelada después del pago. Consulta la devolución con el recinto.</p>
+        }
+
+        <footer class="pie">
+          Comprobante interno de pago. No es una boleta ni factura electrónica (SUNAT).<br />
+          ¡Gracias por jugar en {{ recinto.nombre }}!
+        </footer>
+      </article>
+    }
+  </div>
+</div>
