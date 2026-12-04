@@ -1,77 +1,20 @@
-.page {
-  max-width: 1100px;
-  margin: 32px auto;
-  padding: 0 20px;
-  color: #1f2937;
+.page { max-width: 1140px; margin: 32px auto; padding: 0 20px; color: var(--texto); }
+.intro { color: #56645a; }
+
+.resumen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0 6px; }
+.resumen div { padding: 14px 16px; background: #fff; border: 1px solid #d6ddd3; border-left: 4px solid var(--verde); border-radius: 12px; }
+.resumen div:nth-child(even) { border-left-color: var(--dorado); }
+.resumen strong { display: block; font-size: 26px; color: var(--verde-oscuro); }
+.resumen span { color: #56645a; font-size: 13px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; margin-top: 16px; align-items: stretch; }
+
+.message { color: #56645a; }
+.error { color: #b91c1c; }
+
+@media (max-width: 640px) {
+  .page { margin: 20px auto; padding: 0 14px; }
+  .resumen { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .resumen strong { font-size: 22px; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
 }
-
-.intro {
-  color: #64748b;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px;
-  margin-top: 16px;
-}
-
-.card {
-  display: block;
-  padding: 18px;
-  background: #fff;
-  border: 1px solid #dbe3ee;
-  border-radius: 10px;
-  color: inherit;
-  text-decoration: none;
-  box-shadow: 0 2px 8px #0f172a0d;
-}
-
-.card:hover {
-  border-color: var(--dorado-claro);
-}
-
-.top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-h2 {
-  font-size: 19px;
-  margin: 10px 0 4px;
-}
-
-.fechas,
-.premio {
-  color: #64748b;
-  font-size: 14px;
-}
-
-.campeon {
-  padding: 8px 10px;
-  background: #fffbeb;
-  border-radius: 8px;
-  color: #92400e;
-}
-
-.ver {
-  color: var(--verde);
-  font-weight: 600;
-  font-size: 14px;
-}
-
-.badge {
-  font-size: 12px;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-
-.estado-INSCRIPCIONES { background: var(--verde-suave); color: var(--verde-oscuro); }
-.estado-EN_CURSO { background: #dcfce7; color: #166534; }
-.estado-FINALIZADO { background: #fef3c7; color: #92400e; }
-.estado-CANCELADO { background: #e5e7eb; color: #374151; }
-
-.message { color: var(--verde); font-weight: 600; }
-.error { color: #b91c1c; font-weight: 600; }

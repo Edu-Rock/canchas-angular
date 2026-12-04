@@ -1,26 +1,23 @@
 <section class="page">
   <h1>Campeonatos</h1>
-  <p class="intro">Torneos del recinto: tablas de posiciones, partidos, llaves y goleadores.</p>
+  <p class="intro">Torneos del recinto: inscríbete, sigue la tabla en vivo y revisa a los campeones.</p>
 
   @if (loading()) {
     <p class="message">Cargando campeonatos...</p>
   } @else if (errorMessage()) {
     <p class="error">{{ errorMessage() }}</p>
   } @else {
+    @if (tarjetas().length > 0) {
+      <div class="resumen">
+        <div><strong>{{ resumen().activos }}</strong><span>torneos activos</span></div>
+        <div><strong>{{ resumen().equiposEnJuego }}</strong><span>equipos en juego</span></div>
+        <div><strong>{{ resumen().partidosJugados }}</strong><span>partidos jugados</span></div>
+        <div><strong>{{ resumen().goles }}</strong><span>goles ⚽</span></div>
+      </div>
+    }
     <div class="grid">
-      @for (c of campeonatos(); track c.id) {
-        <a class="card" [routerLink]="['/campeonatos', c.id]">
-          <div class="top">
-            <span class="badge" [class]="'estado-' + c.estado">{{ c.estado }}</span>
-            @if (c.premio) { <span class="premio">Premio: S/ {{ c.premio }}</span> }
-          </div>
-          <h2>{{ c.nombre }}</h2>
-          <p class="fechas">Desde {{ c.fechaInicio }}{{ c.fechaFin ? ' hasta ' + c.fechaFin : '' }}</p>
-          @if (c.campeon) {
-            <p class="campeon">🏆 Campeón: <strong>{{ c.campeon }}</strong></p>
-          }
-          <span class="ver">Ver tablas y partidos →</span>
-        </a>
+      @for (t of tarjetas(); track t.id) {
+        <app-tarjeta-campeonato [t]="t" />
       } @empty {
         <p>No hay campeonatos registrados.</p>
       }
