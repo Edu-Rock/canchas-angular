@@ -157,3 +157,7 @@
     padding: 10px 16px;
   }
 }
+
+/* Pie siempre al final: la página ocupa al menos el alto de la pantalla y el contenido se estira */
+:host { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.contenido { flex: 1 0 auto; }
