@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CanchaService } from '../../services/cancha.service';
-import { CanchaRequest, ESTADOS_CANCHA, EstadoCancha, MODALIDADES, Modalidad } from '../../models/cancha';
+import { CanchaRequest, ESTADOS_CANCHA, EstadoCancha, MODALIDADES, Modalidad, SERVICIOS_CANCHA, ServicioCancha } from '../../models/cancha';
 import { ApiError, mensajeDeError } from '../../models/api-error';
 import { ToastService } from '../../services/toast.service';
 
@@ -31,6 +31,7 @@ export class CanchaForm implements OnInit {
 
   readonly estados = ESTADOS_CANCHA;
   readonly modalidades = MODALIDADES;
+  readonly serviciosDisponibles = SERVICIOS_CANCHA;
 
   /** Al elegir modalidad, sugiere la capacidad (ej. Fútbol 7 = 14) si el campo está vacío. */
   sugerirCapacidad(): void {
@@ -51,8 +52,18 @@ export class CanchaForm implements OnInit {
     // Opcionales (tarjetas de disponibilidad)
     modalidad: ['' as Modalidad | ''],
     capacidadJugadores: [null as number | null, [Validators.min(2), Validators.max(30)]],
-    imagenUrl: ['', [Validators.maxLength(500), Validators.pattern(/^$|^https?:\/\/.+/)]]
+    imagenUrl: ['', [Validators.maxLength(500), Validators.pattern(/^$|^https?:\/\/.+/)]],
+    // Servicios de la cancha (mejora 3)
+    servicios: [[] as ServicioCancha[]]
   });
+
+  /** Marca o desmarca un servicio (casillas del formulario). */
+  alternarServicio(servicio: ServicioCancha): void {
+    const control = this.form.controls.servicios;
+    const actuales = control.value;
+    control.setValue(actuales.includes(servicio) ? actuales.filter((s) => s !== servicio) : [...actuales, servicio]);
+    control.markAsDirty();
+  }
 
   /** id de la cancha en modo edición; null en modo crear. */
   readonly idEditando = signal<number | null>(null);
@@ -80,7 +91,8 @@ export class CanchaForm implements OnInit {
           estado: cancha.estado,
           modalidad: cancha.modalidad ?? '',
           capacidadJugadores: cancha.capacidadJugadores ?? null,
-          imagenUrl: cancha.imagenUrl ?? ''
+          imagenUrl: cancha.imagenUrl ?? '',
+          servicios: cancha.servicios ?? []
         });
         this.cargando.set(false);
       },
@@ -108,7 +120,8 @@ export class CanchaForm implements OnInit {
         ? null : Number(valores.capacidadJugadores),
       imagenUrl: valores.imagenUrl.trim() || null,
       precioHoraPunta: valores.precioHoraPunta === null || String(valores.precioHoraPunta) === ''
-        ? null : Number(valores.precioHoraPunta)
+        ? null : Number(valores.precioHoraPunta),
+      servicios: valores.servicios
     };
 
     this.guardando.set(true);

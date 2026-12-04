@@ -1,0 +1,43 @@
+<div class="filtros" role="search" aria-label="Filtrar canchas">
+  <label>
+    <span>Formato</span>
+    <select [value]="filtro().modalidad" (change)="cambiarFormato($event)">
+      <option value="">Todos</option>
+      @for (m of formatos(); track m.valor) {
+        <option [value]="m.valor">{{ m.etiqueta }}</option>
+      }
+    </select>
+  </label>
+
+  <label>
+    <span>Superficie</span>
+    <select [value]="filtro().superficie" (change)="cambiarSuperficie($event)">
+      <option value="">Todas</option>
+      @for (s of superficies(); track s) {
+        <option [value]="s">{{ s }}</option>
+      }
+    </select>
+  </label>
+
+  <label>
+    <span>Precio máximo (S/ por hora)</span>
+    <input type="number" min="1" step="5" placeholder="Sin límite"
+           [value]="filtro().precioMaximo ?? ''" (input)="cambiarPrecio($event)" />
+  </label>
+
+  <div class="servicios">
+    <span>Servicios</span>
+    <div class="opciones">
+      @for (s of servicios; track s.valor) {
+        <button type="button" class="servicio" [class.activo]="filtro().servicios.includes(s.valor)"
+                [attr.aria-pressed]="filtro().servicios.includes(s.valor)" (click)="alternarServicio(s.valor)">
+          <span aria-hidden="true">{{ s.icono }}</span> {{ s.etiqueta }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (activo()) {
+    <button type="button" class="limpiar" (click)="limpiar()">Quitar filtros</button>
+  }
+</div>

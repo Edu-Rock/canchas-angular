@@ -16,11 +16,18 @@
       <span><i class="dot libre"></i>Libre</span>
       <span><i class="dot reservado"></i>Reservado</span>
       <span><i class="dot pasado"></i>Ya pasó</span>
-      <span class="fecha">{{ fichas().length }} canchas · Hoy, {{ fechaTexto }}</span>
+      <span class="fecha">{{ fichasFiltradas().length }} de {{ fichas().length }} canchas · Hoy, {{ fechaTexto }}</span>
     </div>
 
+    @if (fichas().length > 1) {
+      <!-- @defer: los filtros se descargan aparte y no suman a la carga inicial de la app -->
+      @defer (on idle) {
+        <app-filtros-canchas [canchas]="canchas()" [(filtro)]="filtro" />
+      }
+    }
+
     <div class="fichas">
-      @for (f of fichas(); track f.cancha.id) {
+      @for (f of fichasFiltradas(); track f.cancha.id) {
         <article class="ficha" [class.no-disponible]="f.cancha.estado !== 'DISPONIBLE'">
           <app-ilustracion-cancha class="imagen" [tipoGrass]="f.cancha.tipoGrass" [nombre]="f.cancha.nombre"
                                   [imagenUrl]="f.cancha.imagenUrl" [etiqueta]="f.cancha.tipoGrass" />
@@ -37,8 +44,9 @@
             <div class="datos">
               <div><small>Modalidad</small><strong>{{ f.modalidad }}</strong></div>
               <div><small>Capacidad</small><strong>{{ f.capacidad }}</strong></div>
-              <div><small>Precio</small><strong>S/ {{ f.cancha.precioHora }} por hora</strong></div>
+              <div><small>Precio</small><strong>{{ textoPrecio(f.cancha) }}</strong></div>
             </div>
+            <app-servicios-cancha [servicios]="f.cancha.servicios" />
 
             @if (f.cancha.estado === 'DISPONIBLE') {
               @if (f.bloques.length) {
@@ -79,7 +87,14 @@
           </div>
         </article>
       } @empty {
-        <p class="message">No hay canchas registradas para mostrar.</p>
+        @if (fichas().length > 0) {
+          <p class="message">
+            Ninguna cancha cumple los filtros.
+            <button type="button" class="secundario" (click)="filtro.set(filtroVacio)">Quitar filtros</button>
+          </p>
+        } @else {
+          <p class="message">No hay canchas registradas para mostrar.</p>
+        }
       }
     </div>
   }

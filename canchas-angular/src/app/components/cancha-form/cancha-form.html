@@ -59,6 +59,17 @@
           <small class="field-error">{{ mensaje('capacidadJugadores') }}</small>
         }
 
+        <span class="titulo-servicios">Servicios</span>
+        <div class="casillas">
+          @for (s of serviciosDisponibles; track s.valor) {
+            <label class="casilla">
+              <input type="checkbox" [checked]="form.controls.servicios.value.includes(s.valor)"
+                     (change)="alternarServicio(s.valor)" />
+              <span aria-hidden="true">{{ s.icono }}</span> {{ s.etiqueta }}
+            </label>
+          }
+        </div>
+
         <label for="imagenUrl">URL de la foto</label>
         <input id="imagenUrl" type="url" formControlName="imagenUrl" maxlength="500"
                placeholder="https://..." [class.input-error]="invalido('imagenUrl')" />

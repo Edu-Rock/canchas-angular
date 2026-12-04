@@ -16,7 +16,8 @@ describe('CanchasList', () => {
 
   const canchas: Cancha[] = [
     { id: 1, nombre: 'Cancha Norte', tipoGrass: 'Sintético FIFA Pro', precioHora: 80, estado: 'DISPONIBLE',
-      modalidad: 'FUTBOL_7', capacidadJugadores: 14, imagenUrl: null },
+      modalidad: 'FUTBOL_7', capacidadJugadores: 14, imagenUrl: null, precioHoraPunta: 100,
+      servicios: ['BANOS', 'ILUMINACION'] },
     { id: 2, nombre: 'Fulbito Techado', tipoGrass: 'Sintético', precioHora: 70, estado: 'MANTENIMIENTO' }
   ];
 
@@ -64,6 +65,21 @@ describe('CanchasList', () => {
     expect(html.textContent).toContain('14 jugadores');
     expect(html.textContent).toContain('En mantenimiento');
     expect(html.querySelectorAll('app-ilustracion-cancha svg').length).toBe(2);
+  });
+
+  it('muestra los servicios, el precio de hora punta y filtra por servicio', async () => {
+    responderCanchas();
+    httpMock.expectOne((r) => r.url === urlDisponibilidad).flush(disponibilidad);
+    await fixture.whenStable();
+
+    const html = fixture.nativeElement as HTMLElement;
+    expect(html.querySelector('app-servicios-cancha')?.textContent).toContain('Iluminación');
+    expect(html.textContent).toContain('S/ 100 hora punta');
+
+    component.filtro.set({ modalidad: '', superficie: '', precioMaximo: null, servicios: ['ILUMINACION'] });
+    fixture.detectChanges();
+    expect(html.querySelectorAll('.ficha').length).toBe(1);
+    expect(html.textContent).toContain('1 de 2 canchas');
   });
 
   function sinCanchas(): void {

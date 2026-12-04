@@ -1,12 +1,14 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { CanchaService } from '../../services/cancha.service';
 import { ReservaService } from '../../services/reserva.service';
-import { Cancha, nombreModalidad } from '../../models/cancha';
+import { Cancha, FILTRO_VACIO, FiltroCanchas, filtrarCanchas, nombreModalidad, textoPrecio } from '../../models/cancha';
 import { Disponibilidad, hhmm, hoyISO } from '../../models/reserva';
 import { IlustracionCancha } from '../ilustracion-cancha/ilustracion-cancha';
+import { FiltrosCanchas } from '../filtros-canchas/filtros-canchas';
+import { ServiciosCancha } from '../servicios-cancha/servicios-cancha';
 
 /** Un bloque de 1 hora de la línea de horarios de hoy. */
 export interface BloqueHoy {
@@ -38,7 +40,7 @@ export interface FichaCancha {
 @Component({
   selector: 'app-canchas-list',
   standalone: true,
-  imports: [RouterLink, IlustracionCancha],
+  imports: [RouterLink, IlustracionCancha, FiltrosCanchas, ServiciosCancha],
   templateUrl: './canchas-list.html',
   styleUrl: './canchas-list.css'
 })
@@ -47,6 +49,15 @@ export class CanchasList implements OnInit {
   private readonly reservaService = inject(ReservaService);
 
   readonly fichas = signal<FichaCancha[]>([]);
+  /** Filtros de formato, superficie, precio y servicios (mejora 3). */
+  readonly filtro = signal<FiltroCanchas>(FILTRO_VACIO);
+  readonly canchas = computed(() => this.fichas().map((f) => f.cancha));
+  readonly fichasFiltradas = computed(() => {
+    const visibles = new Set(filtrarCanchas(this.canchas(), this.filtro()).map((c) => c.id));
+    return this.fichas().filter((f) => visibles.has(f.cancha.id));
+  });
+  protected readonly textoPrecio = textoPrecio;
+  protected readonly filtroVacio = FILTRO_VACIO;
   readonly loading = signal(true);
   readonly errorMessage = signal('');
   readonly hoy = hoyISO();

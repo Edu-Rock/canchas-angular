@@ -37,6 +37,41 @@ export interface Cancha {
   capacidadJugadores?: number | null;
   /** Precio en hora punta (desde las 18:00 y fines de semana). null = siempre el precio normal (mejora 2). */
   precioHoraPunta?: number | null;
+  /** Servicios (mejora 3), ej. ["BANOS", "ILUMINACION"]. */
+  servicios?: ServicioCancha[] | null;
+}
+
+/** Servicios que puede tener una cancha (ServicioCancha.java). */
+export type ServicioCancha = 'BANOS' | 'VESTUARIOS' | 'ESTACIONAMIENTO' | 'ILUMINACION' | 'QUIOSCO' | 'TECHADA';
+
+/** Para las casillas del formulario, los filtros y las fichas. */
+export const SERVICIOS_CANCHA: readonly { valor: ServicioCancha; etiqueta: string; icono: string }[] = [
+  { valor: 'BANOS', etiqueta: 'Baños', icono: '🚻' },
+  { valor: 'VESTUARIOS', etiqueta: 'Vestuarios', icono: '👕' },
+  { valor: 'ESTACIONAMIENTO', etiqueta: 'Estacionamiento', icono: '🅿️' },
+  { valor: 'ILUMINACION', etiqueta: 'Iluminación', icono: '💡' },
+  { valor: 'QUIOSCO', etiqueta: 'Quiosco', icono: '🥤' },
+  { valor: 'TECHADA', etiqueta: 'Techada', icono: '🏠' }
+];
+
+/** Filtros del listado de canchas. Vacío ('' / null / []) = sin filtrar por ese criterio. */
+export interface FiltroCanchas {
+  modalidad: Modalidad | '';
+  superficie: string;
+  precioMaximo: number | null;
+  servicios: ServicioCancha[];
+}
+
+export const FILTRO_VACIO: FiltroCanchas = { modalidad: '', superficie: '', precioMaximo: null, servicios: [] };
+
+/** Canchas que cumplen TODOS los filtros (el precio compara el precio normal por hora). */
+export function filtrarCanchas<T extends Cancha>(canchas: T[], f: FiltroCanchas): T[] {
+  return canchas.filter((c) =>
+    (!f.modalidad || c.modalidad === f.modalidad) &&
+    (!f.superficie || c.tipoGrass.trim().toLowerCase() === f.superficie.trim().toLowerCase()) &&
+    (f.precioMaximo === null || c.precioHora <= f.precioMaximo) &&
+    f.servicios.every((s) => (c.servicios ?? []).includes(s))
+  );
 }
 
 /** "S/ 80/h · S/ 100 hora punta" o "S/ 80/h". */

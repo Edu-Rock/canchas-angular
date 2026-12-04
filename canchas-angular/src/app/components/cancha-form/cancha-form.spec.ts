@@ -43,7 +43,7 @@ describe('CanchaForm', () => {
     const req = httpMock.expectOne(url);
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ nombre: 'Cancha Este', tipoGrass: 'Sintético', precioHora: 90, estado: 'DISPONIBLE',
-      modalidad: null, capacidadJugadores: null, imagenUrl: null, precioHoraPunta: null });
+      modalidad: null, capacidadJugadores: null, imagenUrl: null, precioHoraPunta: null, servicios: [] });
     req.flush({ id: 3, ...req.request.body }, { status: 201, statusText: 'Created' });
 
     expect(navegar).toHaveBeenCalledWith('/admin/canchas');
@@ -101,6 +101,19 @@ describe('CanchaForm', () => {
     const req = httpMock.expectOne(url);
     expect(req.request.body).toEqual(expect.objectContaining({ precioHora: 80, precioHoraPunta: 100 }));
     req.flush({ id: 10, ...req.request.body });
+  });
+
+  it('envía los servicios marcados en las casillas (mejora 3)', async () => {
+    const { component, httpMock } = await crearComponente(null);
+    component.form.patchValue({ nombre: 'Cancha Full', tipoGrass: 'Sintético', precioHora: 80 });
+    component.alternarServicio('BANOS');
+    component.alternarServicio('TECHADA');
+    component.alternarServicio('BANOS'); // desmarcar
+
+    component.onSubmit();
+    const req = httpMock.expectOne(url);
+    expect(req.request.body).toEqual(expect.objectContaining({ servicios: ['TECHADA'] }));
+    req.flush({ id: 11, ...req.request.body });
   });
 
   it('rechaza una imagen que no es URL', async () => {
