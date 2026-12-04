@@ -29,6 +29,20 @@
             {{ p.estado === 'JUGADO' ? 'Corregir' : 'Registrar resultado' }}
           </button>
         }
+        @if (textoProgramacion(p) || programables().has(p.id)) {
+          <div class="donde">
+            @if (textoProgramacion(p); as donde) {
+              <span>📍 {{ donde }}</span>
+            } @else {
+              <span class="sin-cancha">Sin cancha ni horario</span>
+            }
+            @if (programables().has(p.id)) {
+              <button type="button" class="programar" (click)="programar.emit(p)">
+                {{ textoProgramacion(p) ? 'Cambiar horario' : 'Programar cancha' }}
+              </button>
+            }
+          </div>
+        }
       </div>
     }
   </div>

@@ -5,7 +5,7 @@ import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { CanchaService } from '../../services/cancha.service';
 import { ReservaService } from '../../services/reserva.service';
 import { Cancha, FILTRO_VACIO, FiltroCanchas, filtrarCanchas, nombreModalidad, textoPrecio } from '../../models/cancha';
-import { Disponibilidad, hhmm, hoyISO } from '../../models/reserva';
+import { Disponibilidad, bloqueDeTorneo, hhmm, hoyISO } from '../../models/reserva';
 import { IlustracionCancha } from '../ilustracion-cancha/ilustracion-cancha';
 import { FiltrosCanchas } from '../filtros-canchas/filtros-canchas';
 import { ServiciosCancha } from '../servicios-cancha/servicios-cancha';
@@ -13,7 +13,7 @@ import { ServiciosCancha } from '../servicios-cancha/servicios-cancha';
 /** Un bloque de 1 hora de la línea de horarios de hoy. */
 export interface BloqueHoy {
   hora: string;
-  estado: 'libre' | 'reservado' | 'pasado';
+  estado: 'libre' | 'reservado' | 'pasado' | 'torneo';
 }
 
 /** Lo que muestra cada ficha: la cancha + sus horarios de hoy (si está disponible). */
@@ -128,7 +128,8 @@ export class CanchasList implements OnInit {
     for (let h = apertura; h < cierre; h++) {
       const hora = `${String(h).padStart(2, '0')}:00`;
       const pasado = esHoy && h <= ahora.getHours();
-      bloques.push({ hora, estado: pasado ? 'pasado' : libres.has(hora) ? 'libre' : 'reservado' });
+      const ocupado = bloqueDeTorneo(d, hora) ? 'torneo' : 'reservado';
+      bloques.push({ hora, estado: pasado ? 'pasado' : libres.has(hora) ? 'libre' : ocupado });
     }
     const disponibles = bloques.filter((b) => b.estado === 'libre');
     return {
@@ -153,7 +154,7 @@ export class CanchasList implements OnInit {
   }
 
   textoBloque(b: BloqueHoy): string {
-    const textos = { libre: 'libre', reservado: 'reservado', pasado: 'ya pasó' };
+    const textos = { libre: 'libre', reservado: 'reservado', pasado: 'ya pasó', torneo: 'ocupada por torneo' };
     return `${b.hora} · ${textos[b.estado]}`;
   }
 }

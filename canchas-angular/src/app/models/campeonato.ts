@@ -112,6 +112,27 @@ export interface Partido {
   idGanador: number | null;
   ganador: string | null;
   goles: Gol[];
+  /** Cancha y horario (mejora 4); null/ausente si aún no se programa. */
+  idCancha?: number | null;
+  cancha?: string | null;
+  fecha?: string | null;
+  horaInicio?: string | null;
+  horaFin?: string | null;
+}
+
+/** PUT /api/partidos/{id}/programacion (ProgramacionRequest.java). Horas "HH:mm". */
+export interface ProgramacionRequest {
+  idCancha: number;
+  fecha: string;
+  horaInicio: string;
+  horaFin: string;
+}
+
+/** "Cancha 2 · 07/12 · 09:00–10:00", o '' si el partido no está programado. */
+export function textoProgramacion(p: Partido): string {
+  if (!p.cancha || !p.fecha || !p.horaInicio || !p.horaFin) return '';
+  const [, m, d] = p.fecha.split('-');
+  return `${p.cancha} · ${d}/${m} · ${p.horaInicio.slice(0, 5)}–${p.horaFin.slice(0, 5)}`;
 }
 
 /** GolRequest.java */

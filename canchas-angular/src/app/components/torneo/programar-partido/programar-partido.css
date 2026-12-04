@@ -1,0 +1,105 @@
+.programar {
+  margin: 12px 0 18px;
+  padding: 16px 18px;
+  background: #f5f3ff;
+  border: 1px solid #c4b5fd;
+  border-radius: 12px;
+}
+
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+h3 {
+  margin: 0;
+  color: #4c1d95;
+}
+
+.cerrar {
+  border: 0;
+  background: transparent;
+  font-size: 18px;
+  cursor: pointer;
+  color: #6b7280;
+}
+
+.actual {
+  margin: 6px 0 0;
+  color: #5b21b6;
+}
+
+.campos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+}
+
+select, input {
+  min-width: 140px;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.nota {
+  margin: 12px 0 0;
+  color: #4b5563;
+}
+
+.error {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+}
+
+.botones {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.botones button {
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.guardar {
+  border: 0;
+  background: #6d28d9;
+  color: #fff;
+}
+
+.quitar {
+  border: 1px solid #fca5a5;
+  background: #fff;
+  color: #b91c1c;
+}
+
+.secundario {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #374151;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

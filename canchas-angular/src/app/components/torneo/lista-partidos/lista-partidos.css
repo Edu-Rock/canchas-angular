@@ -75,3 +75,28 @@
 .vacio {
   color: #64748b;
 }
+
+/* Mejora 4: cancha y horario del partido */
+.donde {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #5b21b6;
+}
+
+.sin-cancha {
+  color: #94a3b8;
+}
+
+.programar {
+  padding: 3px 10px;
+  border: 1px solid #c4b5fd;
+  border-radius: 6px;
+  background: #f5f3ff;
+  color: #5b21b6;
+  font-weight: 600;
+  cursor: pointer;
+}

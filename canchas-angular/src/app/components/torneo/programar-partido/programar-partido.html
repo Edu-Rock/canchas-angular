@@ -1,0 +1,59 @@
+<div class="programar">
+  <div class="cabecera">
+    <h3>Programar: {{ partido().local }} vs {{ partido().visitante }}</h3>
+    <button type="button" class="cerrar" aria-label="Cerrar" (click)="cancelar.emit()">✕</button>
+  </div>
+  @if (actual()) {
+    <p class="actual">Ahora: 📍 {{ actual() }}</p>
+  }
+
+  <div class="campos">
+    <label>
+      Cancha
+      <select [value]="idCancha()" (change)="idCancha.set(+valor($event))">
+        @for (c of disponibles(); track c.id) {
+          <option [value]="c.id" [selected]="c.id === idCancha()">{{ c.nombre }}</option>
+        } @empty {
+          <option value="0">No hay canchas disponibles</option>
+        }
+      </select>
+    </label>
+    <label>
+      Fecha
+      <input type="date" [min]="hoy" [value]="fecha()" (change)="fecha.set(valor($event))" />
+    </label>
+    <label>
+      Hora
+      <select (change)="hora.set(valor($event))">
+        @for (h of horas; track h) {
+          <option [value]="h" [selected]="h === hora()">{{ h }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Duración
+      <select (change)="duracion.set(+valor($event))">
+        <option value="1" [selected]="duracion() === 1">1 hora</option>
+        <option value="2" [selected]="duracion() === 2">2 horas</option>
+      </select>
+    </label>
+  </div>
+
+  <p class="nota">
+    De {{ hora() }} a {{ horaFin() }} la cancha se verá <strong>ocupada por el torneo</strong> y nadie más podrá reservarla.
+  </p>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  <div class="botones">
+    <button type="button" class="guardar" [disabled]="guardando()" (click)="guardar()">
+      {{ guardando() ? 'Guardando...' : 'Guardar horario' }}
+    </button>
+    @if (actual()) {
+      <button type="button" class="quitar" [disabled]="guardando()" (click)="quitar()">Quitar horario</button>
+    }
+    <button type="button" class="secundario" (click)="cancelar.emit()">Cancelar</button>
+  </div>
+</div>

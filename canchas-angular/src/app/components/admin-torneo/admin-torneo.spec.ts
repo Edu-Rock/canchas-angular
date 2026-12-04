@@ -95,4 +95,26 @@ describe('AdminTorneo', () => {
     expect(component.puedeGenerarLlaves()).toBe(false);
     expect([...component.editables()]).toEqual([3]);
   });
+
+  it('programar un partido trae las canchas, abre el formulario y actualiza la lista (mejora 4)', () => {
+    const partido: Partido = {
+      id: 7, idCampeonato: 3, fase: 'GRUPOS', grupo: 'A', jornada: 1, llave: null, idLocal: 1, local: 'Equipo 1',
+      idVisitante: 2, visitante: 'Equipo 2', golesLocal: null, golesVisitante: null, penalesLocal: null,
+      penalesVisitante: null, estado: 'PENDIENTE', idGanador: null, ganador: null, goles: []
+    };
+    responder({ estado: 'EN_CURSO' }, equipos(8), [partido]);
+    expect([...component.programables()]).toEqual([7]);
+
+    component.abrirProgramar(partido);
+    httpMock.expectOne((r) => r.url === 'http://localhost:8080/api/canchas').flush({
+      contenido: [{ id: 2, nombre: 'Cancha 2', tipoGrass: 'Sintético', precioHora: 80, estado: 'DISPONIBLE' }],
+      pagina: 0, tamanio: 100, totalElementos: 1, totalPaginas: 1
+    });
+    expect(component.partidoProgramando()?.id).toBe(7);
+
+    component.partidoProgramado({ ...partido, cancha: 'Cancha 2', fecha: '2099-12-07', horaInicio: '09:00:00', horaFin: '10:00:00' });
+    expect(component.partidoProgramando()).toBeNull();
+    expect(component.partidos()[0].cancha).toBe('Cancha 2');
+    expect(TestBed.inject(ToastService).toasts()[0].titulo).toBe('Partido programado');
+  });
 });

@@ -54,6 +54,9 @@
       <span><i class="dot ocupado"></i> Ocupado</span>
       <span><i class="dot pasado"></i> Ya pasó</span>
       <span><i class="dot seleccionado"></i> Seleccionado</span>
+      @if (hayTorneo()) {
+        <span><i class="dot torneo"></i> Ocupada por torneo</span>
+      }
       @if (d.precioHoraPunta) {
         <span><i class="dot punta"></i> Hora punta: S/ {{ d.precioHoraPunta }}
           ({{ d.puntaTodoElDia ? 'todo el día' : 'desde las ' + hhmm(d.horaPuntaDesde ?? '18:00') }})</span>
@@ -67,10 +70,13 @@
                 [class.seleccionado]="enSeleccion(slot)"
                 [class.punta]="slot.punta"
                 [disabled]="slot.estado !== 'libre'"
+                [title]="slot.detalle ? 'Ocupada por torneo · ' + slot.detalle : ''"
                 (click)="seleccionar(slot)">
           {{ slot.inicio }}<small>– {{ slot.fin }}</small>
           @if (slot.estado === 'libre') {
             <small class="precio">S/ {{ slot.precio }}</small>
+          } @else if (slot.estado === 'torneo') {
+            <small class="precio">🏆 Torneo</small>
           }
         </button>
       }

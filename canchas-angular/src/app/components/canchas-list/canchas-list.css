@@ -257,3 +257,7 @@ h2 {
     grid-template-columns: 1fr;
   }
 }
+
+.torneo {
+  background: #8b5cf6;
+}

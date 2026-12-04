@@ -91,6 +91,18 @@ describe('Reservar', () => {
     expect(component.detalleTotal()).toBe('1 h × S/ 80 + 1 h × S/ 100 (hora punta)');
   });
 
+  it('marca como torneo el horario de un partido programado (mejora 4)', async () => {
+    await iniciar(false);
+    component.disponibilidad.set({
+      ...disponibilidad,
+      ocupados: [{ horaInicio: '09:00:00', horaFin: '10:00:00', motivo: 'TORNEO', detalle: 'Copa Verano: Halcones vs Real Barrio' }]
+    });
+    const slot = component.slots()[1];
+    expect(slot.estado).toBe('torneo');
+    expect(slot.detalle).toContain('Halcones vs Real Barrio');
+    expect(component.hayTorneo()).toBe(true);
+  });
+
   it('sin sesión pide iniciar sesión para reservar', async () => {
     await iniciar(false);
     component.seleccionar(component.slots()[0]);

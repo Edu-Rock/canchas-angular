@@ -21,6 +21,10 @@ import { ListaPartidos } from '../torneo/lista-partidos/lista-partidos';
 import { Llaves } from '../torneo/llaves/llaves';
 import { ResultadoForm } from '../torneo/resultado-form/resultado-form';
 import { SolicitudesInscripcion } from '../solicitudes-inscripcion/solicitudes-inscripcion';
+import { ProgramarPartido } from '../torneo/programar-partido/programar-partido';
+import { CanchaService } from '../../services/cancha.service';
+import { Cancha } from '../../models/cancha';
+import { textoProgramacion } from '../../models/campeonato';
 
 const SIGUIENTE: Record<Fase, Fase | null> = { GRUPOS: null, CUARTOS: 'SEMIFINAL', SEMIFINAL: 'FINAL', FINAL: null };
 
@@ -31,7 +35,8 @@ const SIGUIENTE: Record<Fase, Fase | null> = { GRUPOS: null, CUARTOS: 'SEMIFINAL
 @Component({
   selector: 'app-admin-torneo',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, TablaPosiciones, ListaPartidos, Llaves, ResultadoForm, SolicitudesInscripcion],
+  imports: [ReactiveFormsModule, RouterLink, TablaPosiciones, ListaPartidos, Llaves, ResultadoForm, SolicitudesInscripcion,
+    ProgramarPartido],
   templateUrl: './admin-torneo.html',
   styleUrl: './admin-torneo.css'
 })
@@ -40,6 +45,7 @@ export class AdminTorneo implements OnInit {
   private readonly campeonatoService = inject(CampeonatoService);
   private readonly route = inject(ActivatedRoute);
   private readonly toast = inject(ToastService);
+  private readonly canchaService = inject(CanchaService);
 
   readonly cantidadesValidas = CANTIDADES_VALIDAS;
   readonly maxEquipos = MAX_EQUIPOS;
@@ -55,6 +61,9 @@ export class AdminTorneo implements OnInit {
   readonly confirmandoFixture = signal(false);
   readonly retirandoId = signal<number | null>(null);
   readonly partidoEditando = signal<Partido | null>(null);
+  /** Mejora 4: partido al que se le está asignando cancha y horario. */
+  readonly partidoProgramando = signal<Partido | null>(null);
+  readonly canchas = signal<Cancha[]>([]);
 
   readonly equipoForm = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.maxLength(100)]],
@@ -84,6 +93,13 @@ export class AdminTorneo implements OnInit {
       })
       .map((p) => p.id);
     return new Set(ids);
+  });
+
+  /** Partidos pendientes a los que se puede asignar cancha y horario (no en campeonatos cerrados). */
+  readonly programables = computed<ReadonlySet<number>>(() => {
+    const estado = this.campeonato()?.estado;
+    if (estado === 'FINALIZADO' || estado === 'CANCELADO') return new Set();
+    return new Set(this.partidos().filter((p) => p.estado === 'PENDIENTE').map((p) => p.id));
   });
 
   get jugadores(): FormArray {
@@ -231,6 +247,31 @@ export class AdminTorneo implements OnInit {
 
   equipo(id: number): Equipo | undefined {
     return this.equipos().find((e) => e.id === id);
+  }
+
+  /** Abre el formulario de cancha y horario; la primera vez trae las canchas. */
+  abrirProgramar(p: Partido): void {
+    this.partidoEditando.set(null);
+    if (this.canchas().length > 0) {
+      this.partidoProgramando.set(p);
+      return;
+    }
+    this.canchaService.getCanchas().subscribe({
+      next: (lista) => {
+        this.canchas.set(lista);
+        this.partidoProgramando.set(p);
+      },
+      error: (err: HttpErrorResponse) =>
+        this.toast.error('No se pudieron cargar las canchas', mensajeDeError(err, 'Intenta nuevamente.'))
+    });
+  }
+
+  partidoProgramado(p: Partido): void {
+    this.partidoProgramando.set(null);
+    this.partidos.update((lista) => lista.map((x) => (x.id === p.id ? p : x)));
+    const donde = textoProgramacion(p);
+    this.toast.exito(donde ? 'Partido programado' : 'Horario liberado',
+      donde ? `${p.local} vs ${p.visitante} · ${donde}` : `${p.local} vs ${p.visitante} ya no ocupa la cancha`);
   }
 
   resultadoGuardado(p: Partido): void {

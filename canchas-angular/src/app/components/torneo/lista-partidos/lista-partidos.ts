@@ -1,5 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
-import { NOMBRE_FASE, Partido } from '../../../models/campeonato';
+import { NOMBRE_FASE, Partido, textoProgramacion } from '../../../models/campeonato';
 
 interface Bloque {
   titulo: string;
@@ -21,6 +21,11 @@ export class ListaPartidos {
   /** ids de partidos que el administrador puede editar ahora. */
   readonly editables = input<ReadonlySet<number>>(new Set());
   readonly editar = output<Partido>();
+  /** ids de partidos a los que el administrador puede asignar cancha y horario (mejora 4). */
+  readonly programables = input<ReadonlySet<number>>(new Set());
+  readonly programar = output<Partido>();
+
+  protected readonly textoProgramacion = textoProgramacion;
 
   readonly bloques = computed<Bloque[]>(() => {
     const mapa = new Map<string, Partido[]>();

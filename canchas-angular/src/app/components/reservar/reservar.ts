@@ -8,7 +8,7 @@ import { ReservaService } from '../../services/reserva.service';
 import { MisReservasService } from '../../services/mis-reservas.service';
 import { AuthService } from '../../services/auth.service';
 import { Cancha, textoPrecio } from '../../models/cancha';
-import { Disponibilidad, Reserva, ReservaClienteRequest, ReservaRequest, esHoraPunta, hhmm, hoyISO, precioDeLaHora } from '../../models/reserva';
+import { Disponibilidad, Reserva, ReservaClienteRequest, ReservaRequest, bloqueDeTorneo, esHoraPunta, hhmm, hoyISO, precioDeLaHora } from '../../models/reserva';
 import { Observable } from 'rxjs';
 import { mensajeDeError } from '../../models/api-error';
 import { ToastService } from '../../services/toast.service';
@@ -19,7 +19,9 @@ import { ComprobantePago } from '../comprobante-pago/comprobante-pago';
 interface Slot {
   inicio: string;
   fin: string;
-  estado: 'libre' | 'ocupado' | 'pasado';
+  estado: 'libre' | 'ocupado' | 'pasado' | 'torneo';
+  /** En los de torneo: "Copa Verano: Halcones vs Real Barrio" (mejora 4). */
+  detalle?: string;
   /** Precio de esa hora según la franja (mejora 2). */
   precio: number;
   /** true = hora punta (desde las 18:00 o fin de semana) en una cancha con precio de hora punta. */
@@ -95,7 +97,10 @@ export class Reservar implements OnInit {
       const fin = `${String(h + 1).padStart(2, '0')}:00`;
       let estado: Slot['estado'] = libres.has(inicio) ? 'libre' : 'ocupado';
       if (estado === 'libre' && esHoy && h <= horaActual) estado = 'pasado';
-      lista.push({ inicio, fin, estado, precio: precioDeLaHora(d, inicio), punta: esHoraPunta(d, inicio) });
+      const torneo = estado === 'ocupado' ? bloqueDeTorneo(d, inicio) : undefined;
+      if (torneo) estado = 'torneo';
+      lista.push({ inicio, fin, estado, precio: precioDeLaHora(d, inicio), punta: esHoraPunta(d, inicio),
+        detalle: torneo?.detalle ?? undefined });
     }
     return lista;
   });
@@ -137,6 +142,7 @@ export class Reservar implements OnInit {
   });
 
   protected readonly textoPrecio = textoPrecio;
+  readonly hayTorneo = computed(() => this.slots().some((s) => s.estado === 'torneo'));
 
   /** Hora que llegó en la URL (?hora=20:00) para seleccionarla cuando cargue la grilla. */
   private horaPendiente: string | null = null;

@@ -118,6 +118,11 @@
                             (guardado)="resultadoGuardado($event)" (cancelar)="partidoEditando.set(null)" />
       }
 
+      @if (partidoProgramando(); as p) {
+        <app-programar-partido [partido]="p" [canchas]="canchas()" [fechaSugerida]="c.fechaInicio"
+                               (guardado)="partidoProgramado($event)" (cancelar)="partidoProgramando.set(null)" />
+      }
+
       @if (hayEliminatoria()) {
         <div class="bloque">
           <h2>Llaves</h2>
@@ -128,7 +133,8 @@
       <div class="dos-columnas">
         <div class="bloque">
           <h2>Partidos</h2>
-          <app-lista-partidos [partidos]="partidos()" [editables]="editables()" (editar)="editarPartido($event)" />
+          <app-lista-partidos [partidos]="partidos()" [editables]="editables()" (editar)="editarPartido($event)"
+                              [programables]="programables()" (programar)="abrirProgramar($event)" />
         </div>
         <div class="bloque">
           <h2>Posiciones</h2>

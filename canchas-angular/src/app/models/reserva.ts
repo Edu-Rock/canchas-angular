@@ -25,6 +25,8 @@ export interface Reserva {
   codigo?: string | null;
   /** Momento del check-in "yyyy-MM-ddTHH:mm:ss", o null si el cliente todavía no llega. */
   fechaAsistencia?: string | null;
+  /** null = reserva normal; "TORNEO" = horario de un partido de campeonato (mejora 4). */
+  origen?: 'TORNEO' | null;
 }
 
 /** Lo que se envía en POST/PUT (ReservaRequest.java). El total lo calcula el backend. */
@@ -56,6 +58,10 @@ export interface Bloque {
   horaFin: string;
   /** Precio de ese bloque (solo en los libres; mejora 2). */
   precio?: number | null;
+  /** En los ocupados: "RESERVA" o "TORNEO" (mejora 4). */
+  motivo?: 'RESERVA' | 'TORNEO' | null;
+  /** En los de torneo: "Copa Verano: Halcones vs Real Barrio". */
+  detalle?: string | null;
 }
 
 /** Respuesta pública de GET /api/reservas/disponibilidad (DisponibilidadResponse.java). */
@@ -86,6 +92,11 @@ export function precioDeLaHora(d: Disponibilidad, inicio: string): number {
 export function esHoraPunta(d: Disponibilidad, inicio: string): boolean {
   if (!d.precioHoraPunta) return false;
   return !!d.puntaTodoElDia || (!!d.horaPuntaDesde && inicio >= hhmm(d.horaPuntaDesde));
+}
+
+/** Bloque de torneo que cubre la hora que empieza en "inicio" ("09:00"), o undefined (mejora 4). */
+export function bloqueDeTorneo(d: Disponibilidad, inicio: string): Bloque | undefined {
+  return d.ocupados.find((b) => b.motivo === 'TORNEO' && hhmm(b.horaInicio) <= inicio && inicio < hhmm(b.horaFin));
 }
 
 /** "18:00:00" → "18:00" (Spring puede enviar las horas con segundos). */

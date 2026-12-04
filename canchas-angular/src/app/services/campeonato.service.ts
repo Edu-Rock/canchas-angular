@@ -12,6 +12,7 @@ import {
   JugadorRequest,
   Partido,
   PosicionesGrupo,
+  ProgramacionRequest,
   ResultadoRequest
 } from '../models/campeonato';
 
@@ -91,6 +92,16 @@ export class CampeonatoService {
 
   registrarResultado(idPartido: number, resultado: ResultadoRequest): Observable<Partido> {
     return this.http.put<Partido>(`${API_URL}/partidos/${idPartido}/resultado`, resultado);
+  }
+
+  /** PUT /api/partidos/{id}/programacion → cancha y horario; el bloque queda "ocupado por torneo". 409 si se cruza. */
+  programar(idPartido: number, programacion: ProgramacionRequest): Observable<Partido> {
+    return this.http.put<Partido>(`${API_URL}/partidos/${idPartido}/programacion`, programacion);
+  }
+
+  /** DELETE /api/partidos/{id}/programacion → el horario vuelve a quedar libre. */
+  quitarProgramacion(idPartido: number): Observable<Partido> {
+    return this.http.delete<Partido>(`${API_URL}/partidos/${idPartido}/programacion`);
   }
 
   // ---------- Tablas ----------
