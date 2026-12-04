@@ -1,6 +1,12 @@
-<header class="topbar">
-  <a routerLink="/">Gestión de Canchas</a>
-  <nav>
+<header class="topbar" [class.menu-abierto]="menuAbierto()">
+  <a class="marca" routerLink="/" (click)="cerrarMenu()">Gestión de Canchas</a>
+  <!-- Solo se ve en el celular: abre y cierra el menú -->
+  <button type="button" class="hamburguesa" aria-controls="menu-principal"
+          [attr.aria-expanded]="menuAbierto()" [attr.aria-label]="menuAbierto() ? 'Cerrar menú' : 'Abrir menú'"
+          (click)="alternarMenu()">
+    <span aria-hidden="true">{{ menuAbierto() ? '✕' : '☰' }}</span>
+  </button>
+  <nav id="menu-principal" (click)="alClicEnMenu($event)">
     <a routerLink="/">Inicio</a>
     <a routerLink="/canchas">Canchas</a>
     <a routerLink="/reservar">Reservar</a>

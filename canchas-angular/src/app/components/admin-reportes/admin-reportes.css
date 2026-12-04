@@ -23,7 +23,8 @@ h1 { margin: 8px 0 4px; }
 .kpi.destacado strong { color: #166534; }
 
 .dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
-@media (max-width: 860px) { .dos { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .dos { grid-template-columns: minmax(0, 1fr); } }
+.panel { min-width: 0; }
 .panel { padding: 16px 18px; background: white; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 16px; }
 .panel h2 { margin: 0 0 14px; font-size: 17px; }
 .panel h2 small { font-weight: 400; color: #64748b; font-size: 13px; }

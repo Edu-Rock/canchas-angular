@@ -1,4 +1,73 @@
 /* Fuentes de la portada (carrusel de canchas): Inter para textos y Oswald para títulos */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap');
 
-/* You can add global styles to this file, and also import other style files */
+/* =====================================================================
+   Estilos globales (diseño en celular)
+   - Las cajas miden lo que dicen: el relleno y el borde van por dentro.
+   - Sin el margen de 8 px del navegador alrededor de toda la página.
+   - Imágenes, videos y SVG nunca más anchos que su contenedor.
+   - Textos largos (correos, códigos) se parten en vez de empujar la página.
+   ===================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  color: #1f2937;
+  overflow-wrap: break-word;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  max-width: 100%;
+}
+
+/* ---------------------------------------------------------------------
+   Celular (hasta 768 px)
+   --------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  /* Una tabla ancha se desliza de lado dentro de su caja, sin mover la página */
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Los contenedores de página ocupan todo el ancho con un margen cómodo */
+  .page {
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  /* Letra de 16 px en los campos: así el iPhone no hace zoom al tocarlos */
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}

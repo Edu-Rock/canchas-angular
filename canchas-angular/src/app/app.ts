@@ -1,5 +1,7 @@
-import { Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from './services/auth.service';
 import { ToastService } from './services/toast.service';
 import { GoogleIdentityService } from './services/google-identity.service';
@@ -19,7 +21,33 @@ export class App {
   private readonly toast = inject(ToastService);
   private readonly google = inject(GoogleIdentityService);
 
+  /** Menú del celular (hamburguesa). En pantallas anchas el menú se ve siempre y esto no se usa. */
+  readonly menuAbierto = signal(false);
+
+  constructor() {
+    // Al cambiar de página, el menú del celular se cierra solo
+    this.router.events
+      .pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed())
+      .subscribe(() => this.menuAbierto.set(false));
+  }
+
+  alternarMenu(): void {
+    this.menuAbierto.update((abierto) => !abierto);
+  }
+
+  cerrarMenu(): void {
+    this.menuAbierto.set(false);
+  }
+
+  /** Un clic en un enlace del menú lo cierra (también si la ruta no cambia, ej. "Contacto"). */
+  alClicEnMenu(evento: MouseEvent): void {
+    if ((evento.target as HTMLElement).closest('a')) {
+      this.cerrarMenu();
+    }
+  }
+
   cerrarSesion(): void {
+    this.cerrarMenu();
     this.auth.logout();
     this.google.olvidarCuenta();
     this.toast.info('Sesión cerrada');
