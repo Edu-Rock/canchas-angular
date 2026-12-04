@@ -1,14 +1,14 @@
 .page { max-width: 1000px; margin: 32px auto; padding: 0 20px; color: #1f2937; }
 .page-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
 .intro, .nota { color: #64748b; }
-.secundario { color: #1e3a8a; font-weight: 600; text-decoration: none; }
+.secundario { color: var(--verde-oscuro); font-weight: 600; text-decoration: none; }
 
 .buscador { margin: 16px 0; }
 .buscador label { display: block; font-weight: 600; margin-bottom: 6px; }
 .fila { display: flex; gap: 10px; flex-wrap: wrap; }
 .fila input { flex: 1; min-width: 200px; padding: 12px; font-size: 1.2rem; text-transform: uppercase;
   font-family: ui-monospace, Consolas, monospace; letter-spacing: 0.08em; border: 1px solid #cbd5e1; border-radius: 8px; }
-.fila button, .registrar { padding: 12px 20px; border: 0; border-radius: 8px; color: #fff; background: #1e3a8a;
+.fila button, .registrar { padding: 12px 20px; border: 0; border-radius: 8px; color: #fff; background: var(--verde-oscuro);
   font-weight: 600; cursor: pointer; }
 .registrar { margin-top: 10px; background: #16a34a; font-size: 1.05rem; }
 button:disabled { opacity: 0.6; cursor: default; }

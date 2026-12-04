@@ -4,7 +4,8 @@
   align-items: center;
   gap: 16px;
   padding: 20px 5%;
-  background: #1e3a8a;
+  background: var(--verde);
+  border-bottom: 3px solid var(--dorado);
 }
 
 .topbar a {
@@ -26,14 +27,14 @@
   padding: 6px 12px;
   color: white;
   background: transparent;
-  border: 1px solid #93c5fd;
+  border: 1px solid var(--dorado-claro);
   border-radius: 6px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .logout:hover {
-  background: #1d4ed8;
+  background: var(--verde-oscuro);
 }
 
 .topbar nav {
@@ -47,7 +48,7 @@
   gap: 8px;
   padding: 4px 10px 4px 4px;
   color: white;
-  background: #1d4ed8;
+  background: var(--verde-oscuro);
   border-radius: 999px;
 }
 
@@ -62,8 +63,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #1e3a8a;
-  background: #dbeafe;
+  color: var(--verde-oscuro);
+  background: var(--verde-suave);
   font-size: 12px;
   font-weight: 700;
 }
@@ -78,7 +79,7 @@
 
 .rol {
   padding: 1px 6px;
-  color: #1e3a8a;
+  color: var(--verde-oscuro);
   background: #fde68a;
   border-radius: 4px;
   font-size: 11px;
@@ -118,7 +119,7 @@
     height: 44px;
     color: white;
     background: transparent;
-    border: 1px solid #93c5fd;
+    border: 1px solid var(--dorado-claro);
     border-radius: 8px;
     font-size: 22px;
     cursor: pointer;

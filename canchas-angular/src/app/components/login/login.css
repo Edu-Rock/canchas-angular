@@ -28,7 +28,7 @@
 
 .estado {
   margin: 0;
-  color: #1d4ed8;
+  color: var(--verde-oscuro);
   font-weight: 600;
 }
 
@@ -74,8 +74,8 @@ input {
 }
 
 input:focus {
-  outline: 2px solid #93c5fd;
-  border-color: #2563eb;
+  outline: 2px solid var(--dorado-claro);
+  border-color: var(--verde);
 }
 
 .input-error {
@@ -96,7 +96,7 @@ button {
   margin-top: 16px;
   padding: 12px;
   color: white;
-  background: #2563eb;
+  background: var(--verde);
   border: none;
   border-radius: 8px;
   font-weight: 600;
@@ -105,10 +105,10 @@ button {
 }
 
 button:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: var(--verde-oscuro);
 }
 
 button:disabled {
-  background: #93c5fd;
+  background: var(--dorado-claro);
   cursor: default;
 }

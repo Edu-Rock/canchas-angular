@@ -6,7 +6,7 @@
 }
 
 .back {
-  color: #2563eb;
+  color: var(--verde);
   text-decoration: none;
   font-weight: 600;
 }
@@ -88,17 +88,17 @@ button {
 
 .primario {
   color: white;
-  background: #2563eb;
+  background: var(--verde);
   border: none;
 }
 
 .primario:disabled {
-  background: #93c5fd;
+  background: var(--dorado-claro);
 }
 
 .secundario {
-  color: #1e3a8a;
-  background: #e0e7ff;
+  color: var(--verde-oscuro);
+  background: var(--dorado-suave);
   border: none;
 }
 
@@ -178,8 +178,8 @@ button {
 }
 
 .etq.auto {
-  color: #1e3a8a;
-  background: #dbeafe;
+  color: var(--verde-oscuro);
+  background: var(--verde-suave);
 }
 
 .etq.vencido {

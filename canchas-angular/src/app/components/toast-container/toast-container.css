@@ -70,8 +70,8 @@
 .error .icono { background: #dc2626; }
 .advertencia { border-left-color: #d97706; }
 .advertencia .icono { background: #d97706; }
-.info { border-left-color: #2563eb; }
-.info .icono { background: #2563eb; }
+.info { border-left-color: var(--verde); }
+.info .icono { background: var(--verde); }
 
 @keyframes entrar {
   from { opacity: 0; transform: translateX(16px); }

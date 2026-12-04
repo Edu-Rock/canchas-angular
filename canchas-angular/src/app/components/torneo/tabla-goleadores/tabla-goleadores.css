@@ -11,7 +11,7 @@ th,
 td {
   padding: 9px 12px;
   text-align: center;
-  border-bottom: 1px solid #eef2f7;
+  border-bottom: 1px solid var(--verde-suave);
 }
 
 th {

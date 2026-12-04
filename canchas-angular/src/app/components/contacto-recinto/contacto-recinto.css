@@ -101,7 +101,7 @@
 }
 
 .whatsapp { --color: #1faa52; }
-.telefono { --color: #2563eb; }
+.telefono { --color: var(--verde); }
 .correo { --color: #d97706; }
 .mapa { --color: #dc2626; }
 
@@ -113,7 +113,7 @@
 
 .redes a {
   margin-left: 12px;
-  color: #2563eb;
+  color: var(--verde);
   font-weight: 600;
   text-decoration: none;
 }

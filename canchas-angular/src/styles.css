@@ -8,6 +8,22 @@
    - Imágenes, videos y SVG nunca más anchos que su contenedor.
    - Textos largos (correos, códigos) se parten en vez de empujar la página.
    ===================================================================== */
+/* =====================================================================
+   Paleta "Césped clásico" (verde césped + dorado). Todos los componentes
+   usan estas variables: para cambiar un color, se cambia solo aquí.
+   ===================================================================== */
+:root {
+  --verde: #1f7a3a;          /* barra superior, botones principales, enlaces */
+  --verde-oscuro: #165c2c;   /* títulos, hover, texto sobre fondos claros */
+  --verde-suave: #e3f4e6;    /* fondos de chips, filas resaltadas */
+  --dorado: #e0b84c;         /* acentos, bordes, horarios de torneo */
+  --dorado-claro: #f2d06b;   /* detalles sobre la barra verde */
+  --dorado-suave: #fdf3d2;   /* botones secundarios, fondos dorados */
+  --dorado-texto: #6b4e00;   /* texto sobre fondos dorados */
+  --fondo: #fafaf5;          /* fondo general, blanco cálido */
+  --texto: #1c2b21;          /* texto principal */
+}
+
 *,
 *::before,
 *::after {
@@ -22,8 +38,13 @@ html {
 body {
   margin: 0;
   font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  color: #1f2937;
+  color: var(--texto);
+  background: var(--fondo);
   overflow-wrap: break-word;
+}
+
+a {
+  color: var(--verde);
 }
 
 img,

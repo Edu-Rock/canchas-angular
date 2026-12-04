@@ -2,7 +2,7 @@
   max-width: 900px;
   margin: 50px auto;
   padding: 0 20px;
-  color: #1f2937;
+  color: var(--texto);
 }
 
 .admin p {
@@ -14,7 +14,7 @@
   margin-top: 12px;
   padding: 12px 18px;
   color: white;
-  background: #2563eb;
+  background: var(--verde);
   border-radius: 8px;
   text-decoration: none;
   font-weight: 600;
@@ -31,13 +31,15 @@
 }
 
 .morado {
-  background: #7c3aed;
+  color: var(--dorado-texto);
+  background: var(--dorado);
 }
 
 .ambar {
-  background: #d97706;
+  color: var(--dorado-texto);
+  background: var(--dorado-claro);
 }
 
 .azul-oscuro {
-  background: #1e3a8a;
+  background: var(--verde-oscuro);
 }

@@ -1,6 +1,6 @@
 .titulo {
   font-size: 15px;
-  color: #1e3a8a;
+  color: var(--verde-oscuro);
   margin: 18px 0 8px;
 }
 
@@ -61,8 +61,8 @@
   padding: 6px 12px;
   border: none;
   border-radius: 6px;
-  background: #e0e7ff;
-  color: #1e3a8a;
+  background: var(--dorado-suave);
+  color: var(--verde-oscuro);
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -84,7 +84,7 @@
   align-items: center;
   gap: 10px;
   font-size: 13px;
-  color: #5b21b6;
+  color: var(--dorado-texto);
 }
 
 .sin-cancha {
@@ -93,10 +93,10 @@
 
 .programar {
   padding: 3px 10px;
-  border: 1px solid #c4b5fd;
+  border: 1px solid var(--dorado);
   border-radius: 6px;
-  background: #f5f3ff;
-  color: #5b21b6;
+  background: var(--dorado-suave);
+  color: var(--dorado-texto);
   font-weight: 600;
   cursor: pointer;
 }

@@ -1,5 +1,5 @@
 .form-page { max-width: 520px; margin: 32px auto; padding: 0 20px; color: #1f2937; }
-.back { color: #2563eb; text-decoration: none; font-weight: 600; }
+.back { color: var(--verde); text-decoration: none; font-weight: 600; }
 form { display: flex; flex-direction: column; gap: 6px; padding: 24px; background: #fff; border: 1px solid #dbe3ee; border-radius: 10px; }
 label { font-weight: 600; margin-top: 10px; }
 input, select { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; background: white; }
@@ -9,8 +9,8 @@ input, select { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8p
 .field-error { color: #b91c1c; }
 .ayuda { color: #64748b; font-size: 13px; }
 .error { padding: 10px 14px; color: #991b1b; background: #fee2e2; border-radius: 8px; font-weight: 600; margin: 12px 0 0; }
-.message { color: #2563eb; font-weight: 600; }
+.message { color: var(--verde); font-weight: 600; }
 .botones { display: flex; gap: 12px; align-items: center; margin-top: 18px; }
-button { padding: 12px 18px; color: white; background: #2563eb; border: none; border-radius: 8px; font-weight: 600; font-size: 15px; cursor: pointer; }
-button:disabled { background: #93c5fd; }
+button { padding: 12px 18px; color: white; background: var(--verde); border: none; border-radius: 8px; font-weight: 600; font-size: 15px; cursor: pointer; }
+button:disabled { background: var(--dorado-claro); }
 .cancelar { color: #475569; text-decoration: none; font-weight: 600; }

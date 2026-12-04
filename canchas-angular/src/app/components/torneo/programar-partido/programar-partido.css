@@ -1,8 +1,8 @@
 .programar {
   margin: 12px 0 18px;
   padding: 16px 18px;
-  background: #f5f3ff;
-  border: 1px solid #c4b5fd;
+  background: var(--dorado-suave);
+  border: 1px solid var(--dorado);
   border-radius: 12px;
 }
 
@@ -14,7 +14,7 @@
 
 h3 {
   margin: 0;
-  color: #4c1d95;
+  color: var(--dorado-texto);
 }
 
 .cerrar {
@@ -27,7 +27,7 @@ h3 {
 
 .actual {
   margin: 6px 0 0;
-  color: #5b21b6;
+  color: var(--dorado-texto);
 }
 
 .campos {
@@ -83,7 +83,7 @@ select, input {
 
 .guardar {
   border: 0;
-  background: #6d28d9;
+  background: var(--verde);
   color: #fff;
 }
 

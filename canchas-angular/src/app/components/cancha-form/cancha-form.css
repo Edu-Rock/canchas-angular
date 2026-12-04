@@ -6,7 +6,7 @@
 }
 
 .back {
-  color: #2563eb;
+  color: var(--verde);
   text-decoration: none;
   font-weight: 600;
 }
@@ -38,8 +38,8 @@ select {
 
 input:focus,
 select:focus {
-  outline: 2px solid #93c5fd;
-  border-color: #2563eb;
+  outline: 2px solid var(--dorado-claro);
+  border-color: var(--verde);
 }
 
 .input-error {
@@ -60,7 +60,7 @@ select:focus {
 }
 
 .message {
-  color: #2563eb;
+  color: var(--verde);
   font-weight: 600;
 }
 
@@ -74,7 +74,7 @@ select:focus {
 button {
   padding: 12px 18px;
   color: white;
-  background: #2563eb;
+  background: var(--verde);
   border: none;
   border-radius: 8px;
   font-weight: 600;
@@ -83,11 +83,11 @@ button {
 }
 
 button:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: var(--verde-oscuro);
 }
 
 button:disabled {
-  background: #93c5fd;
+  background: var(--dorado-claro);
   cursor: default;
 }
 

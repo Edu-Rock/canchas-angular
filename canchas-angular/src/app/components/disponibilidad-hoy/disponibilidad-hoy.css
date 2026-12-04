@@ -216,6 +216,6 @@ h3 {
   font-size: 14px;
 }
 
-.message { color: #2563eb; font-weight: 600; }
+.message { color: var(--verde); font-weight: 600; }
 .error { color: #b91c1c; font-weight: 600; }
 .vacio { color: #64748b; }

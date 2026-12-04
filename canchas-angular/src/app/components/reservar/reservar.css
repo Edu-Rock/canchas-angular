@@ -104,9 +104,9 @@ select {
 
 .slot.seleccionado,
 .dot.seleccionado {
-  background: #2563eb;
+  background: var(--verde);
   color: white;
-  border-color: #1d4ed8;
+  border-color: var(--verde-oscuro);
 }
 
 .reserva {
@@ -166,7 +166,7 @@ select {
 }
 
 .message {
-  color: #2563eb;
+  color: var(--verde);
   font-weight: 600;
 }
 
@@ -211,7 +211,7 @@ select {
 
 .enlace-recibo {
   padding: 0;
-  color: #1e3a8a;
+  color: var(--verde-oscuro);
   background: none;
   border: none;
   font: inherit;
@@ -244,7 +244,7 @@ select {
 /* Mejora 4: horario ocupado por un partido de torneo */
 .slot.torneo,
 .dot.torneo {
-  background: #ede9fe;
-  border-color: #8b5cf6;
-  color: #5b21b6;
+  background: var(--dorado-suave);
+  border-color: var(--dorado);
+  color: var(--dorado-texto);
 }

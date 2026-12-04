@@ -138,7 +138,7 @@ h2 {
 }
 
 .chip.pagada {
-  color: #6b21a8;
+  color: var(--dorado-texto);
   background: #f3e8ff;
 }
 
@@ -161,8 +161,8 @@ h2 {
 
 .recibo {
   padding: 6px 12px;
-  color: #1e3a8a;
-  background: #e0e7ff;
+  color: var(--verde-oscuro);
+  background: var(--dorado-suave);
   border: none;
   border-radius: 6px;
   font-weight: 600;

@@ -2,7 +2,7 @@
   margin-top: 12px;
   padding: 16px;
   background: #faf5ff;
-  border: 1px solid #d8b4fe;
+  border: 1px solid var(--dorado);
   border-radius: 12px;
   color: #1f2937;
 }
@@ -21,7 +21,7 @@
 }
 
 .cabecera small {
-  color: #6b21a8;
+  color: var(--dorado-texto);
 }
 
 .logo {
@@ -36,7 +36,7 @@
 
 .cerrar {
   padding: 4px 8px;
-  color: #6b21a8;
+  color: var(--dorado-texto);
   background: transparent;
   border: none;
   font-size: 16px;
@@ -56,14 +56,14 @@ label {
 
 input {
   padding: 10px 12px;
-  border: 1px solid #c4b5fd;
+  border: 1px solid var(--dorado);
   border-radius: 8px;
   font-size: 16px;
   letter-spacing: 0.08em;
 }
 
 input:focus {
-  outline: 2px solid #d8b4fe;
+  outline: 2px solid var(--dorado);
   border-color: #742284;
 }
 
@@ -109,7 +109,7 @@ input:focus {
   margin: 12px 0 0;
   padding: 8px 10px;
   background: #fff;
-  border: 1px dashed #c4b5fd;
+  border: 1px dashed var(--dorado);
   border-radius: 8px;
   font-size: 13px;
   color: #475569;

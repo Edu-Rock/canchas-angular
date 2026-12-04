@@ -28,7 +28,7 @@
 }
 
 .card:hover {
-  border-color: #93c5fd;
+  border-color: var(--dorado-claro);
 }
 
 .top {
@@ -56,7 +56,7 @@ h2 {
 }
 
 .ver {
-  color: #2563eb;
+  color: var(--verde);
   font-weight: 600;
   font-size: 14px;
 }
@@ -68,10 +68,10 @@ h2 {
   border-radius: 999px;
 }
 
-.estado-INSCRIPCIONES { background: #dbeafe; color: #1e40af; }
+.estado-INSCRIPCIONES { background: var(--verde-suave); color: var(--verde-oscuro); }
 .estado-EN_CURSO { background: #dcfce7; color: #166534; }
 .estado-FINALIZADO { background: #fef3c7; color: #92400e; }
 .estado-CANCELADO { background: #e5e7eb; color: #374151; }
 
-.message { color: #2563eb; font-weight: 600; }
+.message { color: var(--verde); font-weight: 600; }
 .error { color: #b91c1c; font-weight: 600; }

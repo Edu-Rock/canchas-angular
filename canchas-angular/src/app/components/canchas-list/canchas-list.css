@@ -26,8 +26,8 @@ h1 {
 
 .back-button {
   padding: 10px 16px;
-  color: #1e3a8a;
-  background: #e0e7ff;
+  color: var(--verde-oscuro);
+  background: var(--dorado-suave);
   border-radius: 10px;
   text-decoration: none;
   font-weight: 700;
@@ -226,7 +226,7 @@ h2 {
 }
 
 .secundario {
-  color: #1e3a8a;
+  color: var(--verde-oscuro);
   background: #eef2ff;
 }
 
@@ -259,5 +259,5 @@ h2 {
 }
 
 .torneo {
-  background: #8b5cf6;
+  background: var(--dorado);
 }

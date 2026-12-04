@@ -18,14 +18,14 @@
   margin-top: 16px;
   padding: 12px 18px;
   color: white;
-  background: #2563eb;
+  background: var(--verde);
   border-radius: 8px;
   text-decoration: none;
   font-weight: 600;
 }
 
 .link-button:hover {
-  background: #1d4ed8;
+  background: var(--verde-oscuro);
 }
 .accesos {
   display: flex;

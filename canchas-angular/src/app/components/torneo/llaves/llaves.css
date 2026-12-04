@@ -14,7 +14,7 @@
 
 h3 {
   font-size: 14px;
-  color: #1e3a8a;
+  color: var(--verde-oscuro);
   text-align: center;
   margin: 0 0 10px;
 }
@@ -43,7 +43,7 @@ h3 {
 }
 
 .fila + .fila {
-  border-top: 1px solid #eef2f7;
+  border-top: 1px solid var(--verde-suave);
 }
 
 .fila small {

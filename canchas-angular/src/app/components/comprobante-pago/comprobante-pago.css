@@ -36,7 +36,7 @@
 .imprimir {
   padding: 7px 14px;
   color: white;
-  background: #1e3a8a;
+  background: var(--verde-oscuro);
   border: none;
   border-radius: 6px;
   font-weight: 700;
@@ -107,13 +107,13 @@
   justify-content: center;
   min-width: 150px;
   padding: 8px 12px;
-  border: 2px solid #1e3a8a;
+  border: 2px solid var(--verde-oscuro);
   border-radius: 6px;
   text-align: center;
 }
 
 .caja-numero span {
-  color: #1e3a8a;
+  color: var(--verde-oscuro);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;

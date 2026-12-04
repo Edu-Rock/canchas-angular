@@ -55,7 +55,7 @@ select, input {
   padding: 8px 12px;
   border: 0;
   background: transparent;
-  color: #1d4ed8;
+  color: var(--verde-oscuro);
   font-weight: 600;
   cursor: pointer;
   text-decoration: underline;

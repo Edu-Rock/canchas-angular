@@ -72,8 +72,8 @@ tr.cancelada td {
 }
 
 .secondary {
-  color: #1e3a8a;
-  background: #e0e7ff;
+  color: var(--verde-oscuro);
+  background: var(--dorado-suave);
   border: none;
 }
 
@@ -122,7 +122,7 @@ tr.cancelada td {
 }
 
 .message {
-  color: #2563eb;
+  color: var(--verde);
   font-weight: 600;
 }
 
@@ -172,8 +172,8 @@ tr.cancelada td {
 
 .checkin-button {
   padding: 10px 16px;
-  color: #1e3a8a;
-  background: #dbeafe;
+  color: var(--verde-oscuro);
+  background: var(--verde-suave);
   border-radius: 8px;
   text-decoration: none;
   font-weight: 600;

@@ -20,7 +20,7 @@
   padding: 14px 16px;
   background: white;
   border: 1px solid #e2e8f0;
-  border-left: 5px solid #2563eb;
+  border-left: 5px solid var(--verde);
   border-radius: 10px;
   box-shadow: 0 2px 8px #0f172a0d;
 }
@@ -38,7 +38,7 @@
 }
 
 .tipo-promocion {
-  border-left-color: #7c3aed;
+  border-left-color: var(--dorado-texto);
 }
 
 .icono {
@@ -88,7 +88,7 @@
 }
 
 .pie a {
-  color: #2563eb;
+  color: var(--verde);
   font-weight: 600;
   text-decoration: none;
 }
@@ -96,8 +96,8 @@
 .ver-todos {
   margin-top: 10px;
   padding: 8px 14px;
-  color: #1e3a8a;
-  background: #e0e7ff;
+  color: var(--verde-oscuro);
+  background: var(--dorado-suave);
   border: none;
   border-radius: 8px;
   font-weight: 600;
