@@ -42,3 +42,10 @@ small { display: block; color: #56645a; font-size: 12px; }
 .estado-INSCRIPCIONES .boton { background: var(--verde); color: #fff; }
 .estado-FINALIZADO .boton { background: var(--dorado-suave); color: var(--dorado-texto); }
 .boton:hover { filter: brightness(0.95); }
+
+.esqueleto { display: grid; gap: 10px; }
+.esqueleto i { display: block; height: 46px; border-radius: 10px; background: linear-gradient(90deg, #eef1ec 25%, #f7f9f5 50%, #eef1ec 75%);
+  background-size: 200% 100%; animation: brillo 1.2s linear infinite; }
+.esqueleto i:first-child { height: 76px; }
+@keyframes brillo { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .esqueleto i { animation: none; } }

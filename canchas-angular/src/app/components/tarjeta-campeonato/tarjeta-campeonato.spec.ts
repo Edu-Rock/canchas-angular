@@ -10,10 +10,11 @@ const base: TarjetaTorneo = {
   proximo: null, lider: null, goleador: null, campeon: null, subcampeon: null
 };
 
-function render(t: TarjetaTorneo): HTMLElement {
+function render(t: TarjetaTorneo, cargando = false): HTMLElement {
   TestBed.configureTestingModule({ imports: [TarjetaCampeonato], providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(TarjetaCampeonato);
   fixture.componentRef.setInput('t', t);
+  fixture.componentRef.setInput('cargando', cargando);
   fixture.detectChanges();
   return fixture.nativeElement as HTMLElement;
 }
@@ -34,5 +35,12 @@ describe('TarjetaCampeonato', () => {
     expect(el.querySelector('.podio')?.textContent).toContain('Halcones');
     expect(el.textContent).toContain('Bota de oro');
     expect(el.querySelector('.boton')?.getAttribute('href')).toBe('/campeonatos/3');
+  });
+
+  it('mientras cargan los datos muestra un esqueleto en lugar de los gráficos', () => {
+    const el = render(base, true);
+    expect(el.querySelector('.esqueleto')).not.toBeNull();
+    expect(el.querySelector('.anillo')).toBeNull();
+    expect(el.querySelector('h2')?.textContent).toBe('Copa Navidad');
   });
 });

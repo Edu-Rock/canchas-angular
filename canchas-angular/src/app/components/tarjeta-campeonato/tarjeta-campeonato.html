@@ -42,11 +42,14 @@
     <div class="chips">
       <span>{{ d.fechas }}</span>
       <span>{{ d.formato }}</span>
-      @if (d.estado !== 'INSCRIPCIONES') {
+      @if (d.estado !== 'INSCRIPCIONES' && !cargando()) {
         <span>{{ d.equipos }} equipos</span>
       }
     </div>
 
+    @if (cargando()) {
+      <div class="esqueleto" aria-busy="true" aria-label="Cargando datos del torneo"><i></i><i></i><i></i></div>
+    } @else {
     @switch (d.estado) {
       <!-- Inscripciones: anillo de cupos, escudos y cuenta regresiva -->
       @case ('INSCRIPCIONES') {
@@ -136,6 +139,7 @@
           <div><small>{{ d.partidosJugados }}/{{ d.partidosTotales }} partidos</small><span class="barra"><i class="dorada" [style.width.%]="avancePartidos()"></i></span></div>
         </div>
       }
+    }
     }
 
     <a class="boton" [routerLink]="['/campeonatos', d.id]">{{ textoBoton() }}</a>

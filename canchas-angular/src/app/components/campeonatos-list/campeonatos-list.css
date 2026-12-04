@@ -7,6 +7,9 @@
 .resumen strong { display: block; font-size: 26px; color: var(--verde-oscuro); }
 .resumen span { color: #56645a; font-size: 13px; }
 
+/* Mientras llegan los datos las cifras se ven atenuadas */
+.resumen.cargando strong { opacity: 0.35; }
+
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; margin-top: 16px; align-items: stretch; }
 
 .message { color: #56645a; }

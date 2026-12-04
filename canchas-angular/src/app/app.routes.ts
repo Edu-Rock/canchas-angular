@@ -1,25 +1,25 @@
 import { Routes } from '@angular/router';
 import { Home } from './components/home/home';
 import { CanchasList } from './components/canchas-list/canchas-list';
-import { Login } from './components/login/login';
-import { Reservar } from './components/reservar/reservar';
-import { CampeonatosList } from './components/campeonatos-list/campeonatos-list';
-import { CampeonatoDetalle } from './components/campeonato-detalle/campeonato-detalle';
 import { authGuard } from './guards/auth.guard';
 import { adminGuard } from './guards/admin.guard';
 
 /**
- * Las páginas públicas se cargan con la aplicación.
- * Las de administración y "Mis reservas" se cargan bajo demanda (loadComponent = lazy loading):
+ * Con la aplicación solo se cargan el inicio y el listado de canchas (lo primero que ve un visitante).
+ * Reservar, campeonatos, el inicio de sesión, la administración y "Mis reservas" se cargan bajo demanda (loadComponent = lazy loading):
  * un visitante que solo mira las canchas no descarga el código del panel de administración.
  */
 export const routes: Routes = [
   { path: '', component: Home, title: 'Inicio | Gestión de Canchas' },
   { path: 'canchas', component: CanchasList, title: 'Listado de canchas' },
-  { path: 'reservar', component: Reservar, title: 'Reservar cancha' },
-  { path: 'campeonatos', component: CampeonatosList, title: 'Campeonatos' },
-  { path: 'campeonatos/:id', component: CampeonatoDetalle, title: 'Campeonato' },
-  { path: 'login', component: Login, title: 'Iniciar sesión' },
+  { path: 'reservar', title: 'Reservar cancha',
+    loadComponent: () => import('./components/reservar/reservar').then((m) => m.Reservar) },
+  { path: 'campeonatos', title: 'Campeonatos',
+    loadComponent: () => import('./components/campeonatos-list/campeonatos-list').then((m) => m.CampeonatosList) },
+  { path: 'campeonatos/:id', title: 'Campeonato',
+    loadComponent: () => import('./components/campeonato-detalle/campeonato-detalle').then((m) => m.CampeonatoDetalle) },
+  { path: 'login', title: 'Iniciar sesión',
+    loadComponent: () => import('./components/login/login').then((m) => m.Login) },
   {
     path: 'mis-reservas',
     canActivate: [authGuard],

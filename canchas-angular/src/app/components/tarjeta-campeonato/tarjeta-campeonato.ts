@@ -20,6 +20,8 @@ const CIRCUNFERENCIA = 188.5;
 })
 export class TarjetaCampeonato {
   readonly t = input.required<TarjetaTorneo>();
+  /** true mientras llegan equipos y partidos: en lugar de los gráficos se ve un esqueleto. */
+  readonly cargando = input(false);
 
   readonly etiquetaEstado = computed(() => {
     const textos = { INSCRIPCIONES: 'Inscripciones abiertas', EN_CURSO: 'En juego', FINALIZADO: 'Finalizado', CANCELADO: 'Cancelado' };
