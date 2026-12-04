@@ -1,13 +1,20 @@
 <section class="admin">
   <h1>Panel de administración</h1>
-  <p>Sesión iniciada. Elige qué deseas gestionar.</p>
-  <div class="opciones">
-    <a class="link-button" routerLink="/admin/canchas">Administrar canchas →</a>
-    <a class="link-button" routerLink="/admin/reservas">Administrar reservas →</a>
-    <a class="link-button azul-oscuro" routerLink="/admin/check-in">Check-in con código →</a>
-    <a class="link-button" routerLink="/admin/campeonatos">Administrar campeonatos →</a>
-    <a class="link-button morado" routerLink="/admin/reportes">📊 Reportes →</a>
-    <a class="link-button ambar" routerLink="/admin/comunicados">📣 Comunicados →</a>
-    <a class="link-button verde" routerLink="/reservar">Registrar una reserva →</a>
-  </div>
+  <p class="saludo">{{ nombre() ? 'Hola, ' + nombre() + '.' : 'Sesión iniciada.' }} ¿Qué gestionamos hoy?</p>
+
+  @for (g of grupos; track g.titulo) {
+    <h2 class="grupo">{{ g.titulo }}</h2>
+    <div class="tarjetas">
+      @for (o of g.opciones; track o.titulo) {
+        <a class="tarjeta" [routerLink]="o.ruta">
+          <span class="icono" [class]="'icono ' + g.tono" aria-hidden="true">{{ o.icono }}</span>
+          <span class="texto">
+            <strong>{{ o.titulo }}</strong>
+            <small>{{ o.descripcion }}</small>
+          </span>
+          <span class="flecha" aria-hidden="true">→</span>
+        </a>
+      }
+    </div>
+  }
 </section>
