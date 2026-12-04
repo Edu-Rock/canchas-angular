@@ -7,6 +7,9 @@ import { CanchaRequest, ESTADOS_CANCHA, EstadoCancha, MODALIDADES, Modalidad, SE
 import { ApiError, mensajeDeError } from '../../models/api-error';
 import { ToastService } from '../../services/toast.service';
 
+/** Tipos de grass que ofrece la lista desplegable del formulario. */
+const TIPOS_GRASS = ['Sintético', 'Sintético FIFA Pro', 'Natural', 'Híbrido'];
+
 type Campo = 'nombre' | 'tipoGrass' | 'precioHora' | 'precioHoraPunta' | 'estado' | 'imagenUrl' | 'modalidad' | 'capacidadJugadores';
 
 /**
@@ -32,6 +35,15 @@ export class CanchaForm implements OnInit {
   readonly estados = ESTADOS_CANCHA;
   readonly modalidades = MODALIDADES;
   readonly serviciosDisponibles = SERVICIOS_CANCHA;
+
+  /**
+   * Opciones del tipo de grass. Si una cancha guardada tiene otro valor (ej. "Grass americano"),
+   * también aparece, para no perderlo al editarla.
+   */
+  tiposGrass(): string[] {
+    const actual = this.form.controls.tipoGrass.value.trim();
+    return actual && !TIPOS_GRASS.includes(actual) ? [...TIPOS_GRASS, actual] : TIPOS_GRASS;
+  }
 
   /** Al elegir modalidad, sugiere la capacidad (ej. Fútbol 7 = 14) si el campo está vacío. */
   sugerirCapacidad(): void {

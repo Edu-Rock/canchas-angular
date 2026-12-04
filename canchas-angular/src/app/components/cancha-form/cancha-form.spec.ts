@@ -116,6 +116,19 @@ describe('CanchaForm', () => {
     req.flush({ id: 11, ...req.request.body });
   });
 
+  it('el tipo de grass es una lista desplegable con todas las opciones', async () => {
+    const { fixture } = await crearComponente(null);
+    const select = (fixture.nativeElement as HTMLElement).querySelector('select#tipoGrass') as HTMLSelectElement;
+    const opciones = [...select.options].map((o) => o.textContent?.trim());
+    expect(opciones).toEqual(['Elige el tipo de grass', 'Sintético', 'Sintético FIFA Pro', 'Natural', 'Híbrido']);
+  });
+
+  it('al editar conserva un tipo de grass que no está en la lista', async () => {
+    const { component } = await crearComponente(null);
+    component.form.patchValue({ tipoGrass: 'Grass americano' });
+    expect(component.tiposGrass()).toEqual(['Sintético', 'Sintético FIFA Pro', 'Natural', 'Híbrido', 'Grass americano']);
+  });
+
   it('rechaza una imagen que no es URL', async () => {
     const { component, httpMock } = await crearComponente(null);
     component.form.patchValue({ nombre: 'X', tipoGrass: 'Y', precioHora: 10, imagenUrl: 'foto.jpg' });

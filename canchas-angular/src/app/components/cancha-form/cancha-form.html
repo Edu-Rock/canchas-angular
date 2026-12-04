@@ -14,13 +14,13 @@
       }
 
       <label for="tipoGrass">Tipo de grass</label>
-      <input id="tipoGrass" type="text" formControlName="tipoGrass" maxlength="50" list="tipos-grass"
-             placeholder="Ej. Sintético" [class.input-error]="invalido('tipoGrass')" />
-      <datalist id="tipos-grass">
-        <option value="Sintético"></option>
-        <option value="Natural"></option>
-        <option value="Híbrido"></option>
-      </datalist>
+      <!-- Lista desplegable: antes era un texto con sugerencias que solo mostraba las que coincidían con lo escrito -->
+      <select id="tipoGrass" formControlName="tipoGrass" [class.input-error]="invalido('tipoGrass')">
+        <option value="" disabled>Elige el tipo de grass</option>
+        @for (tipo of tiposGrass(); track tipo) {
+          <option [value]="tipo">{{ tipo }}</option>
+        }
+      </select>
       @if (invalido('tipoGrass')) {
         <small class="field-error">{{ mensaje('tipoGrass') }}</small>
       }
