@@ -1,0 +1,57 @@
+<footer class="pie" aria-label="Pie de página">
+  <!-- Burbujas: el filtro SVG "pie-gelatina" las funde con la franja verde y forman el borde ondulado -->
+  <div class="burbujas" aria-hidden="true">
+    @for (b of burbujas; track $index) {
+      <div class="burbuja"
+           [style.--size]="b.tamanio + 'rem'"
+           [style.--distance]="b.distancia + 'rem'"
+           [style.--position]="b.posicion + '%'"
+           [style.--time]="b.tiempo + 's'"
+           [style.--delay]="b.retraso + 's'"></div>
+    }
+  </div>
+
+  <div class="contenido">
+    <div class="columnas">
+      <nav aria-label="Secciones">
+        <b>El recinto</b>
+        <a routerLink="/">Inicio</a>
+        <a routerLink="/canchas">Canchas</a>
+        <a routerLink="/reservar">Reservar</a>
+        <a routerLink="/campeonatos">Campeonatos</a>
+      </nav>
+      <nav aria-label="Tu cuenta">
+        <b>Tu cuenta</b>
+        <a routerLink="/mis-reservas">Mis reservas</a>
+        <a routerLink="/login">Iniciar sesión</a>
+        <a routerLink="/" fragment="contacto">Contáctanos</a>
+      </nav>
+      <div>
+        <b>Visítanos</b>
+        <a [href]="mapa" target="_blank" rel="noopener">📍 {{ recinto.direccion }}, {{ recinto.distrito }}</a>
+        <span>🕗 Todos los días, {{ recinto.horario }}</span>
+        <a [href]="telefono">📞 {{ recinto.telefono }}</a>
+        @if (whatsapp) {
+          <a [href]="whatsapp" target="_blank" rel="noopener">💬 WhatsApp</a>
+        }
+      </div>
+    </div>
+
+    <div class="marca">
+      <span class="balon" aria-hidden="true">⚽</span>
+      <strong>Gestión de Canchas</strong>
+      <p>© {{ anio }} {{ recinto.nombre }} · {{ recinto.distrito }}</p>
+      <p class="ods">Transformación digital del deporte local · ODS 9</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Filtro de la "gelatina": desenfoca las burbujas y vuelve a endurecer su borde para que se fundan -->
+<svg class="filtro" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="pie-gelatina">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur" />
+      <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9" result="blob" />
+    </filter>
+  </defs>
+</svg>

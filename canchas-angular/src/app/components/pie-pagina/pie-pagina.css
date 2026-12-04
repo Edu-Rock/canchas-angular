@@ -1,0 +1,164 @@
+/* Efecto adaptado de "CSS Goey footer" (Zed Dash, MIT): https://codepen.io/z-/pen/zYxdRQy */
+:host {
+  display: block;
+  /* Espacio libre arriba: ahí suben las burbujas sin tapar el contenido de la página */
+  margin-top: 9rem;
+  /* Recorta solo a los lados (burbujas en los bordes); "clip" deja que suban por arriba */
+  overflow-x: clip;
+}
+
+.pie {
+  --fondo-pie: var(--verde);
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-height: 12rem;
+}
+
+.burbujas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1rem;
+  background: var(--fondo-pie);
+  filter: url('#pie-gelatina');
+}
+
+.burbuja {
+  position: absolute;
+  left: var(--position, 50%);
+  background: var(--fondo-pie);
+  border-radius: 100%;
+  transform: translate(-50%, 100%);
+  animation:
+    tamanio-burbuja var(--time, 4s) ease-in infinite var(--delay, 0s),
+    subida-burbuja var(--time, 4s) ease-in infinite var(--delay, 0s);
+}
+
+.contenido {
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2rem 4rem;
+  /* Abajo deja lugar al botón flotante de WhatsApp */
+  padding: 2rem 5% 5.5rem;
+  background: var(--fondo-pie);
+  color: #f1f8f2;
+}
+
+.columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1.5rem;
+}
+
+.columnas > * {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+b {
+  margin-bottom: 0.25rem;
+  color: var(--dorado-claro);
+  font-size: 0.95rem;
+}
+
+a,
+span {
+  color: #f1f8f2;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+a:hover,
+a:focus-visible {
+  color: var(--dorado-claro);
+  text-decoration: underline;
+}
+
+.marca {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  text-align: center;
+}
+
+.balon {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border: 3px solid var(--dorado);
+  border-radius: 50%;
+  background: var(--verde-oscuro);
+  font-size: 2rem;
+}
+
+.marca strong {
+  color: #ffffff;
+}
+
+.marca p {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #d5eadb;
+}
+
+.marca .ods {
+  color: var(--dorado-claro);
+}
+
+/* El SVG del filtro no ocupa espacio */
+.filtro {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+@keyframes tamanio-burbuja {
+  0%,
+  75% {
+    width: var(--size, 4rem);
+    height: var(--size, 4rem);
+  }
+  100% {
+    width: 0;
+    height: 0;
+  }
+}
+
+@keyframes subida-burbuja {
+  0% {
+    bottom: -4rem;
+  }
+  100% {
+    bottom: var(--distance, 10rem);
+  }
+}
+
+/* Celular: columnas una debajo de otra y la marca al final */
+@media (max-width: 768px) {
+  :host {
+    margin-top: 7rem;
+  }
+
+  .contenido {
+    grid-template-columns: 1fr;
+    /* Abajo deja lugar al botón flotante de WhatsApp */
+    padding: 1.75rem 20px 5.5rem;
+  }
+}
+
+/* Quien pidió menos movimiento en su sistema ve el borde quieto */
+@media (prefers-reduced-motion: reduce) {
+  .burbuja {
+    animation: none;
+    width: var(--size, 4rem);
+    height: var(--size, 4rem);
+    bottom: -1rem;
+  }
+}

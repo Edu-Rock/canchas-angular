@@ -7,11 +7,12 @@ import { ToastService } from './services/toast.service';
 import { GoogleIdentityService } from './services/google-identity.service';
 import { ToastContainer } from './components/toast-container/toast-container';
 import { BotonWhatsapp } from './components/boton-whatsapp/boton-whatsapp';
+import { PiePagina } from './components/pie-pagina/pie-pagina';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, ToastContainer, BotonWhatsapp],
+  imports: [RouterOutlet, RouterLink, ToastContainer, BotonWhatsapp, PiePagina],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
