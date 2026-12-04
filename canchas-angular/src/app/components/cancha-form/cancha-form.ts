@@ -7,7 +7,7 @@ import { CanchaRequest, ESTADOS_CANCHA, EstadoCancha, MODALIDADES, Modalidad } f
 import { ApiError, mensajeDeError } from '../../models/api-error';
 import { ToastService } from '../../services/toast.service';
 
-type Campo = 'nombre' | 'tipoGrass' | 'precioHora' | 'estado' | 'imagenUrl' | 'modalidad' | 'capacidadJugadores';
+type Campo = 'nombre' | 'tipoGrass' | 'precioHora' | 'precioHoraPunta' | 'estado' | 'imagenUrl' | 'modalidad' | 'capacidadJugadores';
 
 /**
  * Formulario reactivo para crear (POST) y editar (PUT) una cancha.
@@ -45,6 +45,8 @@ export class CanchaForm implements OnInit {
     nombre: ['', [Validators.required, Validators.maxLength(100)]],
     tipoGrass: ['', [Validators.required, Validators.maxLength(50)]],
     precioHora: [0, [Validators.required, Validators.min(0.01)]],
+    // Opcional: precio desde las 18:00 y fines de semana (mejora 2)
+    precioHoraPunta: [null as number | null, [Validators.min(0.01)]],
     estado: ['DISPONIBLE' as EstadoCancha, [Validators.required]],
     // Opcionales (tarjetas de disponibilidad)
     modalidad: ['' as Modalidad | ''],
@@ -74,6 +76,7 @@ export class CanchaForm implements OnInit {
           nombre: cancha.nombre,
           tipoGrass: cancha.tipoGrass,
           precioHora: cancha.precioHora,
+          precioHoraPunta: cancha.precioHoraPunta ?? null,
           estado: cancha.estado,
           modalidad: cancha.modalidad ?? '',
           capacidadJugadores: cancha.capacidadJugadores ?? null,
@@ -103,7 +106,9 @@ export class CanchaForm implements OnInit {
       modalidad: valores.modalidad || null,
       capacidadJugadores: valores.capacidadJugadores === null || String(valores.capacidadJugadores) === ''
         ? null : Number(valores.capacidadJugadores),
-      imagenUrl: valores.imagenUrl.trim() || null
+      imagenUrl: valores.imagenUrl.trim() || null,
+      precioHoraPunta: valores.precioHoraPunta === null || String(valores.precioHoraPunta) === ''
+        ? null : Number(valores.precioHoraPunta)
     };
 
     this.guardando.set(true);

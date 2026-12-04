@@ -43,7 +43,7 @@ describe('CanchaForm', () => {
     const req = httpMock.expectOne(url);
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ nombre: 'Cancha Este', tipoGrass: 'Sintético', precioHora: 90, estado: 'DISPONIBLE',
-      modalidad: null, capacidadJugadores: null, imagenUrl: null });
+      modalidad: null, capacidadJugadores: null, imagenUrl: null, precioHoraPunta: null });
     req.flush({ id: 3, ...req.request.body }, { status: 201, statusText: 'Created' });
 
     expect(navegar).toHaveBeenCalledWith('/admin/canchas');
@@ -91,6 +91,16 @@ describe('CanchaForm', () => {
     expect(req.request.body).toEqual(expect.objectContaining({
       modalidad: 'FUTBOL_7', capacidadJugadores: 14, imagenUrl: 'https://ejemplo.pe/f7.jpg' }));
     req.flush({ id: 9, ...req.request.body });
+  });
+
+  it('envía el precio de hora punta cuando se llena (mejora 2)', async () => {
+    const { component, httpMock } = await crearComponente(null);
+    component.form.patchValue({ nombre: 'Cancha Punta', tipoGrass: 'Sintético', precioHora: 80, precioHoraPunta: 100 });
+
+    component.onSubmit();
+    const req = httpMock.expectOne(url);
+    expect(req.request.body).toEqual(expect.objectContaining({ precioHora: 80, precioHoraPunta: 100 }));
+    req.flush({ id: 10, ...req.request.body });
   });
 
   it('rechaza una imagen que no es URL', async () => {

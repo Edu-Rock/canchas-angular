@@ -219,3 +219,24 @@ select {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Mejora 2: precio por franja horaria */
+.slot .precio {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.slot.punta.libre {
+  border-color: #f59e0b;
+}
+
+.dot.punta {
+  background: #fef3c7;
+  border: 2px solid #f59e0b;
+}
+
+.detalle-total {
+  display: block;
+  color: #92400e;
+}

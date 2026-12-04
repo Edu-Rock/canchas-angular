@@ -32,6 +32,15 @@
         <small class="field-error">{{ mensaje('precioHora') }}</small>
       }
 
+      <label for="precioHoraPunta">Precio en hora punta (S/, opcional)</label>
+      <input id="precioHoraPunta" type="number" formControlName="precioHoraPunta" min="0.01" step="0.50"
+             placeholder="Igual al normal" [class.input-error]="invalido('precioHoraPunta')" />
+      @if (invalido('precioHoraPunta')) {
+        <small class="field-error">{{ mensaje('precioHoraPunta') }}</small>
+      } @else {
+        <small class="ayuda">Se cobra desde las 18:00 y todo el día sábado y domingo. Vacío = siempre el precio normal.</small>
+      }
+
       <fieldset class="detalles">
         <legend>Detalles para las tarjetas de inicio (opcional)</legend>
 

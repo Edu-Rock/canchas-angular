@@ -54,6 +54,8 @@ export interface ReservaClienteRequest {
 export interface Bloque {
   horaInicio: string;
   horaFin: string;
+  /** Precio de ese bloque (solo en los libres; mejora 2). */
+  precio?: number | null;
 }
 
 /** Respuesta pública de GET /api/reservas/disponibilidad (DisponibilidadResponse.java). */
@@ -67,6 +69,23 @@ export interface Disponibilidad {
   horaCierre: string;
   ocupados: Bloque[];
   libres: Bloque[];
+  /** Precio en hora punta; null = siempre el precio normal (mejora 2). */
+  precioHoraPunta?: number | null;
+  /** Desde qué hora rige la hora punta, "18:00:00". */
+  horaPuntaDesde?: string | null;
+  /** true = sábado o domingo: todo el día es hora punta. */
+  puntaTodoElDia?: boolean;
+}
+
+/** Precio de la hora que empieza en "inicio" ("18:00") según la franja (mejora 2). */
+export function precioDeLaHora(d: Disponibilidad, inicio: string): number {
+  return esHoraPunta(d, inicio) ? (d.precioHoraPunta as number) : d.precioHora;
+}
+
+/** true si la cancha tiene precio de hora punta y esa hora cae en la franja. */
+export function esHoraPunta(d: Disponibilidad, inicio: string): boolean {
+  if (!d.precioHoraPunta) return false;
+  return !!d.puntaTodoElDia || (!!d.horaPuntaDesde && inicio >= hhmm(d.horaPuntaDesde));
 }
 
 /** "18:00:00" → "18:00" (Spring puede enviar las horas con segundos). */

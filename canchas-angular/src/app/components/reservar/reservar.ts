@@ -7,8 +7,8 @@ import { CanchaService } from '../../services/cancha.service';
 import { ReservaService } from '../../services/reserva.service';
 import { MisReservasService } from '../../services/mis-reservas.service';
 import { AuthService } from '../../services/auth.service';
-import { Cancha } from '../../models/cancha';
-import { Disponibilidad, Reserva, ReservaClienteRequest, ReservaRequest, hhmm, hoyISO } from '../../models/reserva';
+import { Cancha, textoPrecio } from '../../models/cancha';
+import { Disponibilidad, Reserva, ReservaClienteRequest, ReservaRequest, esHoraPunta, hhmm, hoyISO, precioDeLaHora } from '../../models/reserva';
 import { Observable } from 'rxjs';
 import { mensajeDeError } from '../../models/api-error';
 import { ToastService } from '../../services/toast.service';
@@ -20,6 +20,10 @@ interface Slot {
   inicio: string;
   fin: string;
   estado: 'libre' | 'ocupado' | 'pasado';
+  /** Precio de esa hora según la franja (mejora 2). */
+  precio: number;
+  /** true = hora punta (desde las 18:00 o fin de semana) en una cancha con precio de hora punta. */
+  punta: boolean;
 }
 
 /**
@@ -91,7 +95,7 @@ export class Reservar implements OnInit {
       const fin = `${String(h + 1).padStart(2, '0')}:00`;
       let estado: Slot['estado'] = libres.has(inicio) ? 'libre' : 'ocupado';
       if (estado === 'libre' && esHoy && h <= horaActual) estado = 'pasado';
-      lista.push({ inicio, fin, estado });
+      lista.push({ inicio, fin, estado, precio: precioDeLaHora(d, inicio), punta: esHoraPunta(d, inicio) });
     }
     return lista;
   });
@@ -107,7 +111,32 @@ export class Reservar implements OnInit {
     return rango[rango.length - 1].fin;
   });
 
-  readonly total = computed(() => (this.disponibilidad()?.precioHora ?? 0) * this.duracion());
+  /** Horas elegidas (inicio + duración), con su precio. */
+  readonly rangoSeleccionado = computed<Slot[]>(() => {
+    const inicio = this.inicioSeleccionado();
+    if (!inicio) return [];
+    const slots = this.slots();
+    const desde = slots.findIndex((s) => s.inicio === inicio);
+    return desde < 0 ? [] : slots.slice(desde, desde + this.duracion());
+  });
+
+  /** Total sumando hora por hora (normal o punta). El backend lo vuelve a calcular al guardar. */
+  readonly total = computed(() => {
+    const rango = this.rangoSeleccionado();
+    if (rango.length > 0) return rango.reduce((suma, s) => suma + s.precio, 0);
+    return (this.disponibilidad()?.precioHora ?? 0) * this.duracion();
+  });
+
+  /** Detalle por tramo cuando el rango mezcla tarifa normal y hora punta: "1 h × S/ 80 + 1 h × S/ 100". */
+  readonly detalleTotal = computed(() => {
+    const rango = this.rangoSeleccionado();
+    if (rango.length === 0 || rango.every((s) => s.punta === rango[0].punta)) return '';
+    const normales = rango.filter((s) => !s.punta);
+    const puntas = rango.filter((s) => s.punta);
+    return `${normales.length} h × S/ ${normales[0].precio} + ${puntas.length} h × S/ ${puntas[0].precio} (hora punta)`;
+  });
+
+  protected readonly textoPrecio = textoPrecio;
 
   /** Hora que llegó en la URL (?hora=20:00) para seleccionarla cuando cargue la grilla. */
   private horaPendiente: string | null = null;

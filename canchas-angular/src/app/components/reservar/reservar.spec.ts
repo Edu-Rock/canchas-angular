@@ -79,6 +79,18 @@ describe('Reservar', () => {
     expect(component.total()).toBe(160);
   });
 
+  it('suma el total por tramo cuando el rango entra en hora punta', async () => {
+    await iniciar(true);
+    // Hora punta desde las 11:00 a S/ 100 (la cancha cuesta S/ 80 en horario normal)
+    component.disponibilidad.set({ ...disponibilidad, precioHoraPunta: 100, horaPuntaDesde: '11:00:00', puntaTodoElDia: false });
+    expect(component.slots().map((s) => s.precio)).toEqual([80, 80, 80, 100]);
+
+    component.seleccionar(component.slots()[2]); // 10:00
+    component.cliente.controls.duracion.setValue(2); // 10–12 = 80 + 100
+    expect(component.total()).toBe(180);
+    expect(component.detalleTotal()).toBe('1 h × S/ 80 + 1 h × S/ 100 (hora punta)');
+  });
+
   it('sin sesión pide iniciar sesión para reservar', async () => {
     await iniciar(false);
     component.seleccionar(component.slots()[0]);

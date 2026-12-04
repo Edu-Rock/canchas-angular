@@ -35,6 +35,13 @@ export interface Cancha {
   imagenUrl?: string | null;
   modalidad?: Modalidad | null;
   capacidadJugadores?: number | null;
+  /** Precio en hora punta (desde las 18:00 y fines de semana). null = siempre el precio normal (mejora 2). */
+  precioHoraPunta?: number | null;
+}
+
+/** "S/ 80/h · S/ 100 hora punta" o "S/ 80/h". */
+export function textoPrecio(c: { precioHora: number; precioHoraPunta?: number | null }): string {
+  return c.precioHoraPunta ? `S/ ${c.precioHora}/h · S/ ${c.precioHoraPunta} hora punta` : `S/ ${c.precioHora}/h`;
 }
 
 /** Lo que se envía al backend en POST y PUT (sin id: lo genera la base de datos). */
@@ -64,4 +71,6 @@ export interface DisponibilidadDia {
   horasLibres: number;
   /** "HH:mm" o "HH:mm:ss"; null si no queda ninguno. */
   proximoLibre: string | null;
+  /** Precio en hora punta (mejora 2); null = siempre el precio normal. */
+  precioHoraPunta?: number | null;
 }

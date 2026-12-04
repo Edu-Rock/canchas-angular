@@ -8,7 +8,7 @@
       <select id="idCancha" formControlName="idCancha">
         @for (cancha of canchas(); track cancha.id) {
           <option [ngValue]="cancha.id">
-            {{ cancha.nombre }} — S/ {{ cancha.precioHora }}/h{{ cancha.estado !== 'DISPONIBLE' ? ' (' + cancha.estado + ')' : '' }}
+            {{ cancha.nombre }} — {{ textoPrecio(cancha) }}{{ cancha.estado !== 'DISPONIBLE' ? ' (' + cancha.estado + ')' : '' }}
           </option>
         }
       </select>
@@ -54,6 +54,10 @@
       <span><i class="dot ocupado"></i> Ocupado</span>
       <span><i class="dot pasado"></i> Ya pasó</span>
       <span><i class="dot seleccionado"></i> Seleccionado</span>
+      @if (d.precioHoraPunta) {
+        <span><i class="dot punta"></i> Hora punta: S/ {{ d.precioHoraPunta }}
+          ({{ d.puntaTodoElDia ? 'todo el día' : 'desde las ' + hhmm(d.horaPuntaDesde ?? '18:00') }})</span>
+      }
     </div>
 
     <div class="grilla">
@@ -61,9 +65,13 @@
         <button type="button" class="slot"
                 [class]="slot.estado"
                 [class.seleccionado]="enSeleccion(slot)"
+                [class.punta]="slot.punta"
                 [disabled]="slot.estado !== 'libre'"
                 (click)="seleccionar(slot)">
           {{ slot.inicio }}<small>– {{ slot.fin }}</small>
+          @if (slot.estado === 'libre') {
+            <small class="precio">S/ {{ slot.precio }}</small>
+          }
         </button>
       }
     </div>
@@ -78,6 +86,9 @@
             <span>
               @if (finSeleccionado(); as fin) {
                 {{ inicio }} – {{ fin }} · <strong>Total: S/ {{ total() }}</strong>
+                @if (detalleTotal()) {
+                  <small class="detalle-total">{{ detalleTotal() }}</small>
+                }
               } @else {
                 <span class="field-error">El rango elegido choca con un horario ocupado o pasa del cierre.</span>
               }
